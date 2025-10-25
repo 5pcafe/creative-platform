@@ -16,8 +16,8 @@ import org.springframework.context.annotation.Configuration
         description = "API documentation for the Creative Platform application",
     ),
     servers = [
-        Server(description = "local development server", url = "http://localhost:8080"),
-        Server(description = "production server", url = "https://api.cafechatxam.com")
+        Server(description = "local development server", url = "http://localhost:8080/5p-creative-platform"),
+        Server(description = "production server", url = "https://api.cafechatxam.com/5p-creative-platform")
     ],
     security = [SecurityRequirement(name = "bearerAuth")]
 )
