@@ -1,9 +1,5 @@
 package com.vn.fivep.creativeplatform.shared.infra.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import jakarta.annotation.PostConstruct
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.springframework.context.annotation.Bean
