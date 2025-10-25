@@ -1,0 +1,90 @@
+package com.vn.fivep.creativeplatform.challenge.application.service
+
+import com.vn.fivep.creativeplatform.challenge.domain.event.SubmissionStarted
+import com.vn.fivep.creativeplatform.challenge.domain.event.SubmissionSubmitted
+import com.vn.fivep.creativeplatform.challenge.domain.model.Answer
+import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSetStatus
+import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
+import com.vn.fivep.creativeplatform.challenge.domain.repository.QuestionSetRepository
+import com.vn.fivep.creativeplatform.challenge.domain.repository.SubmissionRepository
+import com.vn.fivep.creativeplatform.challenge.domain.service.AnswerValidationService
+import org.springframework.context.ApplicationEventPublisher
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
+import java.util.UUID
+import org.slf4j.LoggerFactory
+
+@Service
+class SubmissionService(
+    private val submissionRepository: SubmissionRepository,
+    private val questionSetRepository: QuestionSetRepository,
+    private val evaluationAppService: EvaluationAppService,
+    private val publisher: ApplicationEventPublisher,
+) {
+
+    private val logger = LoggerFactory.getLogger(this::class.java)
+
+    @Transactional
+    suspend fun start(userId: String?, setId: UUID): Submission {
+        val set = questionSetRepository.findById(setId) ?: error("QuestionSet not found")
+        require(set.status == QuestionSetStatus.PUBLISHED) { "QuestionSet not published" }
+        val submission = Submission(
+            userId = userId,
+            questionSetId = setId,
+            startedAt = Instant.now()
+        )
+        val saved = submissionRepository.save(submission)
+        publisher.publishEvent(
+            SubmissionStarted(
+                saved.id ?: error("Submission id missing after save"),
+                userId,
+                setId,
+                saved.startedAt
+            )
+        )
+        return saved
+    }
+
+    @Transactional
+    suspend fun submit(attemptId: UUID, answers: List<Answer>) {
+        val submission = submissionRepository.findById(attemptId) ?: error("Attempt not found")
+        val questionSet = questionSetRepository.findById(submission.questionSetId)
+            ?: error("Question set not found")
+
+        AnswerValidationService.validate(questionSet, answers)
+
+        val updated = submission.submit(answers, Instant.now())
+        val saved = submissionRepository.save(updated)
+
+        publisher.publishEvent(
+            SubmissionSubmitted(
+                saved.id ?: attemptId,
+                saved.userId,
+                saved.questionSetId,
+                answers,
+                saved.submittedAt ?: error("Missing submittedAt")
+            )
+        )
+
+        evaluationAppService.evaluate(
+            attemptId,
+            questionSet.id ?: error("Question set id missing"),
+            answers
+        )
+    }
+
+    suspend fun getById(attemptId: UUID): Submission =
+        submissionRepository.findById(attemptId) ?: error("Attempt not found")
+
+
+    @Transactional
+    suspend fun assignUserAndAwardIfReady(attemptId: UUID, userId: String): Submission {
+        val existing = submissionRepository.findById(attemptId) ?: error("Attempt not found")
+        val bound = if (existing.userId == null) {
+            submissionRepository.bindUser(attemptId, userId) ?: error("Bind failed")
+        } else existing
+
+        return bound
+    }
+}

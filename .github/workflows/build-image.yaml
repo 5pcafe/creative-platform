@@ -1,0 +1,33 @@
+name: build-image
+on:
+  workflow_dispatch:
+
+jobs:
+  build-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login Registry
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_HUB_USR }}
+          password: ${{ secrets.DOCKER_HUB_TOKEN }}
+
+      - name: Extract Git commit hash
+        run: echo "COMMIT_HASH=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+      - name: Build and push image
+        run: |
+          docker build -t ${{ secrets.DOCKER_HUB_USR }}/5p_creative_platform:$COMMIT_HASH .
+          docker tag ${{ secrets.DOCKER_HUB_USR }}/5p_creative_platform:$COMMIT_HASH ${{ secrets.DOCKER_HUB_USR }}/5p_creative_platform:latest
+          docker push ${{ secrets.DOCKER_HUB_USR }}/5p_creative_platform:$COMMIT_HASH
+          docker push ${{ secrets.DOCKER_HUB_USR }}/5p_creative_platform:latest
+
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rmi ${{ secrets.DOCKER_HUB_USR }}/5p_creative_platform:$COMMIT_HASH || true
+

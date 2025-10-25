@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: creative-platform
+
+  datasource:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/creative_platform}
+    username: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:postgresql://localhost:5432/creative_platform}
+    username: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:postgres}
+    pool:
+      enabled: true
+      max-size: 30
+      max-idle-time: 30s
+
+  flyway:
+    enabled: true
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/creative_platform}
+    user: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:postgres}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    default-schema: public
+    create-schemas: true
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: gpt-4o-mini-2024-07-18
+          temperature: 0.2
+
+#  modulith:
+#    events:
+##      republish-outstanding-events-on-restart: true
+#      jdbc:
+#        schema-initialization:
+#          enabled: false
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,modulith
+  endpoint:
+    health:
+      show-details: always
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /docs
+
+logging:
+  level:
+    org.springframework.data.r2dbc: DEBUG
+    org.springframework.r2dbc: DEBUG
+    io.r2dbc.postgresql: DEBUG
+    org.springframework.data.relational: DEBUG
+
+
+
+
