@@ -45,6 +45,8 @@ spring:
         options:
           model: gpt-4o-mini-2024-07-18
           temperature: 0.2
+  webflux:
+    base-path: /5p-creative-platform
 
 #  modulith:
 #    events:
@@ -75,6 +77,7 @@ logging:
     org.springframework.r2dbc: DEBUG
     io.r2dbc.postgresql: DEBUG
     org.springframework.data.relational: DEBUG
+
 
 
 

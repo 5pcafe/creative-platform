@@ -47,6 +47,13 @@ class QuestionSetController(
     suspend fun create(@RequestBody body: QuestionSet): QuestionSet =
         svc.create(body.copy(id = null, createdAt = null, updatedAt = null))
 
+    @PostMapping("/batch")
+    @Operation(summary = "Create multiple Question Sets")
+    suspend fun createBatch(@RequestBody bodies: List<QuestionSet>): List<QuestionSet> =
+        bodies.map {
+            svc.create(it.copy(id = null, createdAt = null, updatedAt = null))
+        }
+
     @Operation(summary = "Update an existing Question Set")
     @PutMapping("/{id}")
     suspend fun update(@PathVariable id: UUID, @RequestBody body: QuestionSet): QuestionSet =
