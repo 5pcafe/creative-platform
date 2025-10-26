@@ -12,6 +12,10 @@ data class QuestionSetEntity(
     val title: String,
     @Column("description")
     val description: String,
+
+    @Column("banner")
+    val banner: String?,
+
     @Column("objective")
     val objective: String,
     @Column("status")

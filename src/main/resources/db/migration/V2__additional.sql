@@ -1,0 +1,1 @@
+ALTER TABLE question_sets ADD COLUMN IF NOT EXISTS banner TEXT;

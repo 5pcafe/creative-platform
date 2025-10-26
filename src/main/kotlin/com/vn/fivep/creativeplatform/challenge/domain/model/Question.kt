@@ -55,7 +55,7 @@ sealed interface QuestionContent {
     @JsonTypeName("ESSAY")
     data class Essay(
         val expectedLength: Int = 0,
-        val evaluationHints: List<String>,
+        val evaluationHints: List<String> = emptyList(),
         val userInstruction: String,
     ) : QuestionContent
 
@@ -63,7 +63,7 @@ sealed interface QuestionContent {
     data class RatingScale(
         val min: Int = 0,
         val max: Int = 5,
-        val labels: Map<Int, String>,
+        val labels: Map<Int, String> = emptyMap(),
     ) : QuestionContent {
         init {
             require(min < max) { "min must be < max" }

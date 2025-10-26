@@ -11,6 +11,7 @@ data class QuestionSetSummary(
     val id: UUID,
     val title: String,
     val description: String,
+    val banner: String? = null,
     val group: Set<String>,
     val countMultipleChoices: Int,
     val countEssay: Int,

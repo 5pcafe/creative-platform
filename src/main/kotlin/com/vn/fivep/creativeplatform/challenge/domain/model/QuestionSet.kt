@@ -7,6 +7,7 @@ data class QuestionSet(
     val id: UUID? = null,
     val title: String,
     val description: String,
+    val banner: String? = null,
     val objective: QuestionSetObjective,
     val status: QuestionSetStatus,
     val group: Set<String>,

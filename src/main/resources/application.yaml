@@ -1,6 +1,11 @@
 spring:
   application:
     name: creative-platform
+    storage:
+      gcs:
+        bucket: five-p-coffee.firebasestorage.app
+        default-folder: uploads
+        public-base-url: https://storage.googleapis.com
 
   datasource:
     url: ${JDBC_URL:jdbc:postgresql://localhost:5432/creative_platform}
@@ -47,6 +52,10 @@ spring:
           temperature: 0.2
   webflux:
     base-path: /5p-creative-platform
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 #  modulith:
 #    events:
@@ -77,6 +86,7 @@ logging:
     org.springframework.r2dbc: DEBUG
     io.r2dbc.postgresql: DEBUG
     org.springframework.data.relational: DEBUG
+
 
 
 

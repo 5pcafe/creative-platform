@@ -15,6 +15,7 @@ fun QuestionSet.toSummary(): QuestionSetSummary {
             id = this.id!!,
             title = this.title,
             description = this.description,
+            banner = this.banner,
             group = this.group,
             countMultipleChoices = mcq,
             countEssay = essay,
