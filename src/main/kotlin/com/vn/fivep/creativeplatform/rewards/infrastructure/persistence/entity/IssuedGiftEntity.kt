@@ -19,6 +19,14 @@ data class IssuedGiftEntity(
     val giftTypeId: UUID,
     @Column("code")
     val code: String?,
+    @Column("gift_name")
+    val giftName: String?,
+    @Column("gift_description")
+    val giftDescription: String?,
+    @Column("gift_ref_id")
+    val giftRefId: String?,
+    @Column("gift_ref_name")
+    val giftRefName: String?,
     @Column("state")
     val state: String,
     @Column("issued_at")

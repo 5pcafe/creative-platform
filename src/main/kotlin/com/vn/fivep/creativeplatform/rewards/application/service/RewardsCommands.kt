@@ -12,6 +12,7 @@ data class GiftTypeCommand(
     val name: String,
     val description: String?,
     val code: String,
+    val refName: String?,
     val kind: GiftKind,
     val image: String?,
     val condition: GiftCondition
@@ -36,6 +37,12 @@ data class IssueByPointsCommand(
 
 data class RedeemGiftCommand(
     val issuedGiftId: UUID,
+    val storeId: UUID?,
+    val amount: BigDecimal?
+)
+
+data class RedeemGiftByCodeCommand(
+    val code: String,
     val storeId: UUID?,
     val amount: BigDecimal?
 )

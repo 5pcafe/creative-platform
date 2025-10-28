@@ -4,8 +4,10 @@ import com.vn.fivep.creativeplatform.rewards.domain.model.IssuedGift
 import com.vn.fivep.creativeplatform.rewards.domain.model.IssuedGiftState
 import com.vn.fivep.creativeplatform.rewards.domain.repository.IssuedGiftRepository
 import com.vn.fivep.creativeplatform.rewards.infrastructure.persistence.mapper.IssuedGiftMapper
+import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -28,6 +30,9 @@ class IssuedGiftRepositoryImpl(
     override suspend fun findById(id: UUID): IssuedGift? =
         issuedGiftR2dbcRepository.findById(id)?.let(IssuedGiftMapper::toDomain)
 
+    override suspend fun findByCode(code: String): IssuedGift? =
+        issuedGiftR2dbcRepository.findByCode(code)?.let(IssuedGiftMapper::toDomain)
+
     override fun findByUser(userId: String, state: IssuedGiftState?): Flow<IssuedGift> {
         val flow = if (state == null)
             issuedGiftR2dbcRepository.findByUser(userId)
@@ -42,4 +47,25 @@ class IssuedGiftRepositoryImpl(
     override fun findExpiringBefore(now: Instant): Flow<IssuedGift> =
         issuedGiftR2dbcRepository.findExpiringBefore(now)
             .map(IssuedGiftMapper::toDomain)
+
+    override suspend fun search(
+        userId: String?,
+        issuedGiftId: UUID?,
+        code: String?,
+        page: Int,
+        size: Int
+    ): PagedResult<IssuedGift> {
+        val limit = size.coerceAtLeast(1)
+        val offset = page.coerceAtLeast(0) * limit
+        val items = issuedGiftR2dbcRepository.search(userId, issuedGiftId, code, limit, offset)
+            .map(IssuedGiftMapper::toDomain)
+            .toList()
+        val total = issuedGiftR2dbcRepository.countSearch(userId, issuedGiftId, code)
+        return PagedResult(
+            items = items,
+            total = total,
+            page = page,
+            size = limit
+        )
+    }
 }

@@ -17,6 +17,8 @@ data class GiftTypeEntity(
     val description: String?,
     @Column("code")
     val code: String,
+    @Column("ref_name")
+    val refName: String?,
     @Column("image_url")
     val imageUrl: String?,
     @Column("kind")

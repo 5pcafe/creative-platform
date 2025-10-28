@@ -42,13 +42,11 @@ class RewardsService(
     @Transactional
     suspend fun createGiftType(command: GiftTypeCommand): GiftType {
         require(command.name.isNotBlank()) { "Gift type name is required" }
-        giftTypeRepository.findByCode(command.code)?.let { existing ->
-            error("Gift type with code ${existing.code} already exists")
-        }
         val giftType = GiftType(
             name = command.name,
             description = command.description,
             code = command.code,
+            refName = command.refName,
             kind = command.kind,
             image = command.image,
             condition = command.condition
@@ -60,15 +58,11 @@ class RewardsService(
     suspend fun updateGiftType(id: UUID, command: GiftTypeCommand): GiftType {
         require(command.name.isNotBlank()) { "Gift type name is required" }
         val existing = giftTypeRepository.findById(id) ?: error("Gift type not found")
-        if (existing.code != command.code) {
-            giftTypeRepository.findByCode(command.code)?.let { other ->
-                if (other.id != id) error("Gift type with code ${other.code} already exists")
-            }
-        }
         val updated = existing.copy(
             name = command.name,
             description = command.description,
             code = command.code,
+            refName = command.refName,
             kind = command.kind,
             image = command.image,
             condition = command.condition
@@ -170,29 +164,44 @@ class RewardsService(
         val issuedGift = issuedGiftRepository.findById(command.issuedGiftId)
             ?: error("Issued gift not found")
 //        require(issuedGift.state == IssuedGiftState.ACTIVATED) { "Gift must be activated before redemption" }
+        return redeemIssuedGift(issuedGift, command.storeId, command.amount)
+    }
 
+    @Transactional
+    suspend fun redeemGiftByCode(command: RedeemGiftByCodeCommand): Pair<IssuedGift, Redemption> {
+        val issuedGift = issuedGiftRepository.findByCode(command.code)
+            ?: error("Issued gift not found")
+//        require(issuedGift.state == IssuedGiftState.ACTIVATED) { "Gift must be activated before redemption" }
+        return redeemIssuedGift(issuedGift, command.storeId, command.amount)
+    }
+
+    private suspend fun redeemIssuedGift(
+        issuedGift: IssuedGift,
+        storeId: UUID?,
+        amount: BigDecimal?
+    ): Pair<IssuedGift, Redemption> {
         val now = Instant.now()
         val redeemed = issuedGift.withState(
             newState = IssuedGiftState.REDEEMED,
             redeemed = now,
-            store = command.storeId
+            store = storeId
         )
         val savedGift = issuedGiftRepository.save(redeemed)
-
+        val issuedGiftIdValue = savedGift.id ?: issuedGift.id ?: error("Issued gift missing id after save")
         val redemption = Redemption(
-            issuedGiftId = savedGift.id ?: command.issuedGiftId,
-            storeId = command.storeId,
-            amount = command.amount,
+            issuedGiftId = issuedGiftIdValue,
+            storeId = storeId,
+            amount = amount,
             createdAt = now
         )
         val savedRedemption = redemptionRepository.save(redemption)
 
         publisher.publishEvent(
             GiftRedeemed(
-                issuedGiftId = savedGift.id ?: command.issuedGiftId,
+                issuedGiftId = issuedGiftIdValue,
                 userId = savedGift.userId,
-                storeId = command.storeId,
-                amount = command.amount,
+                storeId = storeId,
+                amount = amount,
                 occurredAt = now
             )
         )

@@ -23,6 +23,8 @@ data class GiftTypeRequest(
     val description: String?,
     @Schema(description = "Unique gift type code", example = "WELCOME10")
     val code: String,
+    @Schema(description = "Reference name for partner catalog", example = "Welcome Pack EN")
+    val refName: String?,
     @Schema(description = "Type of reward")
     val kind: GiftKind,
     @Schema(description = "URL pointing to the gift type illustration")
@@ -35,6 +37,7 @@ data class GiftTypeResponse(
     val name: String,
     val description: String?,
     val code: String,
+    val refName: String?,
     val kind: GiftKind,
     val image: String?,
     val condition: BackofficeGiftConditionDto,

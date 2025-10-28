@@ -15,6 +15,9 @@ interface IssuedGiftR2dbcRepository : CoroutineCrudRepository<IssuedGiftEntity, 
     @Query("select * from issued_gifts where user_id = :userId and state = :state order by issued_at desc")
     fun findByUserAndState(userId: String, state: String): Flow<IssuedGiftEntity>
 
+    @Query("select * from issued_gifts where code = :code limit 1")
+    suspend fun findByCode(code: String): IssuedGiftEntity?
+
     @Query("select count(*) from issued_gifts where user_id = :userId and campaign_id = :campaignId")
     suspend fun countIssued(userId: String, campaignId: UUID): Long
 
@@ -27,4 +30,36 @@ interface IssuedGiftR2dbcRepository : CoroutineCrudRepository<IssuedGiftEntity, 
         """
     )
     fun findExpiringBefore(now: Instant): Flow<IssuedGiftEntity>
+
+    @Query(
+        """
+        select * from issued_gifts
+        where (:userId is null or user_id = :userId)
+          and (:issuedGiftId is null or id = :issuedGiftId)
+          and (:code is null or code = :code)
+        order by issued_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun search(
+        userId: String?,
+        issuedGiftId: UUID?,
+        code: String?,
+        limit: Int,
+        offset: Int
+    ): Flow<IssuedGiftEntity>
+
+    @Query(
+        """
+        select count(*) from issued_gifts
+        where (:userId is null or user_id = :userId)
+          and (:issuedGiftId is null or id = :issuedGiftId)
+          and (:code is null or code = :code)
+        """
+    )
+    suspend fun countSearch(
+        userId: String?,
+        issuedGiftId: UUID?,
+        code: String?
+    ): Long
 }
