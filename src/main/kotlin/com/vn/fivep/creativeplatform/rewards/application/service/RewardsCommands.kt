@@ -1,0 +1,41 @@
+package com.vn.fivep.creativeplatform.rewards.application.service
+
+import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignSource
+import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftKind
+import java.math.BigDecimal
+import java.time.Instant
+import java.util.UUID
+
+data class GiftTypeCommand(
+    val name: String,
+    val description: String?,
+    val code: String,
+    val kind: GiftKind,
+    val image: String?,
+    val condition: GiftCondition
+)
+
+data class CampaignCommand(
+    val giftTypeId: UUID,
+    val name: String,
+    val source: CampaignSource,
+    val startAt: Instant?,
+    val endAt: Instant?,
+    val perUserLimit: Int?,
+    val status: CampaignStatus,
+    val totalStock: Long?,
+    val price: Long
+)
+
+data class IssueByPointsCommand(
+    val userId: String,
+    val campaignId: UUID
+)
+
+data class RedeemGiftCommand(
+    val issuedGiftId: UUID,
+    val storeId: UUID?,
+    val amount: BigDecimal?
+)

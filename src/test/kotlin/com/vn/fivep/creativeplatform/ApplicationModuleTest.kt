@@ -1,6 +1,6 @@
 package com.vn.fivep.creativeplatform
 
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import org.springframework.modulith.core.ApplicationModules
 import org.springframework.modulith.docs.Documenter
 

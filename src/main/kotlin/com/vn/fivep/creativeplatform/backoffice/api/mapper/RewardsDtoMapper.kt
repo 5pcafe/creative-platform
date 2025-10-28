@@ -1,0 +1,77 @@
+package com.vn.fivep.creativeplatform.backoffice.api.mapper
+
+import com.vn.fivep.creativeplatform.backoffice.api.dto.BackofficeGiftConditionDto
+import com.vn.fivep.creativeplatform.backoffice.api.dto.CampaignRequest
+import com.vn.fivep.creativeplatform.backoffice.api.dto.CampaignResponse
+import com.vn.fivep.creativeplatform.backoffice.api.dto.GiftTypeRequest
+import com.vn.fivep.creativeplatform.backoffice.api.dto.GiftTypeResponse
+import com.vn.fivep.creativeplatform.rewards.application.service.CampaignCommand
+import com.vn.fivep.creativeplatform.rewards.application.service.GiftTypeCommand
+import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftType
+
+fun BackofficeGiftConditionDto.toDomain(): GiftCondition =
+    GiftCondition(
+        serviceIds = serviceIds,
+        refId = refId,
+        note = note
+    )
+
+fun GiftCondition.toDto(): BackofficeGiftConditionDto =
+    BackofficeGiftConditionDto(
+        serviceIds = serviceIds,
+        refId = refId,
+        note = note
+    )
+
+fun GiftTypeRequest.toCommand(): GiftTypeCommand =
+    GiftTypeCommand(
+        name = name,
+        description = description,
+        code = code,
+        kind = kind,
+        image = image,
+        condition = condition.toDomain()
+    )
+
+fun GiftType.toResponse(): GiftTypeResponse =
+    GiftTypeResponse(
+        id = id ?: error("Gift type missing id"),
+        name = name,
+        description = description,
+        code = code,
+        kind = kind,
+        image = image,
+        condition = condition.toDto(),
+        updatedAt = updatedAt
+    )
+
+fun CampaignRequest.toCommand(): CampaignCommand =
+    CampaignCommand(
+        giftTypeId = giftTypeId,
+        name = name,
+        source = source,
+        startAt = startAt,
+        endAt = endAt,
+        perUserLimit = perUserLimit,
+        status = status,
+        totalStock = totalStock,
+        price = price
+    )
+
+fun Campaign.toResponse(): CampaignResponse =
+    CampaignResponse(
+        id = id ?: error("Campaign missing id"),
+        giftTypeId = giftTypeId,
+        name = name,
+        source = source,
+        startAt = startAt,
+        endAt = endAt,
+        perUserLimit = perUserLimit,
+        status = status,
+        totalStock = totalStock,
+        price = price,
+        totalClaimed = totalClaimed,
+        updatedAt = updatedAt
+    )

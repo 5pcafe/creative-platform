@@ -1,0 +1,257 @@
+package com.vn.fivep.creativeplatform.rewards.application.service
+
+import com.vn.fivep.creativeplatform.rewards.domain.event.GiftActivated
+import com.vn.fivep.creativeplatform.rewards.domain.event.GiftExpired
+import com.vn.fivep.creativeplatform.rewards.domain.event.GiftRedeemed
+import com.vn.fivep.creativeplatform.rewards.domain.event.GiftRevoked
+import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
+import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignSource
+import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftType
+import com.vn.fivep.creativeplatform.rewards.domain.model.IssuedGift
+import com.vn.fivep.creativeplatform.rewards.domain.model.IssuedGiftState
+import com.vn.fivep.creativeplatform.rewards.domain.model.Redemption
+import com.vn.fivep.creativeplatform.rewards.domain.repository.CampaignRepository
+import com.vn.fivep.creativeplatform.rewards.domain.repository.GiftTypeRepository
+import com.vn.fivep.creativeplatform.rewards.domain.repository.IssuedGiftRepository
+import com.vn.fivep.creativeplatform.rewards.domain.repository.RedemptionRepository
+import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
+import kotlinx.coroutines.flow.toList
+import org.springframework.context.ApplicationEventPublisher
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
+import java.time.Instant
+import java.util.UUID
+
+@Service
+class RewardsService(
+    private val giftTypeRepository: GiftTypeRepository,
+    private val campaignRepository: CampaignRepository,
+    private val issuedGiftRepository: IssuedGiftRepository,
+    private val redemptionRepository: RedemptionRepository,
+    private val publisher: ApplicationEventPublisher
+) {
+
+    suspend fun listGiftTypes(page: Int, size: Int): PagedResult<GiftType> =
+        giftTypeRepository.list(page, size)
+
+    suspend fun getGiftType(id: UUID): GiftType =
+        giftTypeRepository.findById(id) ?: error("Gift type not found")
+
+    @Transactional
+    suspend fun createGiftType(command: GiftTypeCommand): GiftType {
+        require(command.name.isNotBlank()) { "Gift type name is required" }
+        giftTypeRepository.findByCode(command.code)?.let { existing ->
+            error("Gift type with code ${existing.code} already exists")
+        }
+        val giftType = GiftType(
+            name = command.name,
+            description = command.description,
+            code = command.code,
+            kind = command.kind,
+            image = command.image,
+            condition = command.condition
+        )
+        return giftTypeRepository.save(giftType)
+    }
+
+    @Transactional
+    suspend fun updateGiftType(id: UUID, command: GiftTypeCommand): GiftType {
+        require(command.name.isNotBlank()) { "Gift type name is required" }
+        val existing = giftTypeRepository.findById(id) ?: error("Gift type not found")
+        if (existing.code != command.code) {
+            giftTypeRepository.findByCode(command.code)?.let { other ->
+                if (other.id != id) error("Gift type with code ${other.code} already exists")
+            }
+        }
+        val updated = existing.copy(
+            name = command.name,
+            description = command.description,
+            code = command.code,
+            kind = command.kind,
+            image = command.image,
+            condition = command.condition
+        )
+        return giftTypeRepository.save(updated)
+    }
+
+    suspend fun listCampaigns(page: Int, size: Int): PagedResult<Campaign> =
+        campaignRepository.list(page, size)
+
+    suspend fun getCampaign(id: UUID): Campaign =
+        campaignRepository.findById(id) ?: error("Campaign not found")
+
+    @Transactional
+    suspend fun createCampaign(command: CampaignCommand): Campaign {
+        // Ensure referenced gift type exists
+        giftTypeRepository.findById(command.giftTypeId) ?: error("Gift type not found")
+        val campaign = Campaign(
+            giftTypeId = command.giftTypeId,
+            name = command.name,
+            source = command.source,
+            startAt = command.startAt,
+            endAt = command.endAt,
+            perUserLimit = command.perUserLimit,
+            status = command.status,
+            totalStock = command.totalStock,
+            price = command.price
+        )
+        validateCampaignWindow(campaign)
+        return campaignRepository.save(campaign)
+    }
+
+    @Transactional
+    suspend fun updateCampaign(id: UUID, command: CampaignCommand): Campaign {
+        val existing = campaignRepository.findById(id) ?: error("Campaign not found")
+        if (existing.status == CampaignStatus.ENDED) {
+            error("Cannot update ended campaign")
+        }
+
+        giftTypeRepository.findById(command.giftTypeId) ?: error("Gift type not found")
+
+        val updated = existing.copy(
+            giftTypeId = command.giftTypeId,
+            name = command.name,
+            source = command.source,
+            startAt = command.startAt,
+            endAt = command.endAt,
+            perUserLimit = command.perUserLimit,
+            status = command.status,
+            totalStock = command.totalStock,
+            price = command.price,
+            totalClaimed = existing.totalClaimed
+        )
+        validateCampaignWindow(updated)
+        return campaignRepository.save(updated)
+    }
+
+    @Transactional
+    suspend fun activateCampaign(id: UUID): Campaign {
+        val campaign = campaignRepository.findById(id) ?: error("Campaign not found")
+        if (campaign.status == CampaignStatus.ENDED) error("Campaign already ended")
+        val updated = campaign.copy(status = CampaignStatus.ACTIVE)
+        validateCampaignWindow(updated)
+        return campaignRepository.save(updated)
+    }
+
+    @Transactional
+    suspend fun endCampaign(id: UUID): Campaign {
+        val campaign = campaignRepository.findById(id) ?: error("Campaign not found")
+        val updated = campaign.copy(status = CampaignStatus.ENDED)
+        return campaignRepository.save(updated)
+    }
+
+    suspend fun listUserGifts(userId: String, state: IssuedGiftState?): List<IssuedGift> =
+        issuedGiftRepository.findByUser(userId, state).toList()
+
+    @Transactional
+    suspend fun activateGift(issuedGiftId: UUID): IssuedGift {
+        val issuedGift = issuedGiftRepository.findById(issuedGiftId) ?: error("Issued gift not found")
+        require(issuedGift.state == IssuedGiftState.ISSUED) { "Gift must be in ISSUED state to activate" }
+        val now = Instant.now()
+        val updated = issuedGift.withState(
+            newState = IssuedGiftState.ACTIVATED,
+            activated = now
+        )
+        val saved = issuedGiftRepository.save(updated)
+        publisher.publishEvent(
+            GiftActivated(
+                issuedGiftId = saved.id ?: issuedGiftId,
+                userId = saved.userId,
+                occurredAt = now
+            )
+        )
+        return saved
+    }
+
+    @Transactional
+    suspend fun redeemGift(command: RedeemGiftCommand): Pair<IssuedGift, Redemption> {
+        val issuedGift = issuedGiftRepository.findById(command.issuedGiftId)
+            ?: error("Issued gift not found")
+//        require(issuedGift.state == IssuedGiftState.ACTIVATED) { "Gift must be activated before redemption" }
+
+        val now = Instant.now()
+        val redeemed = issuedGift.withState(
+            newState = IssuedGiftState.REDEEMED,
+            redeemed = now,
+            store = command.storeId
+        )
+        val savedGift = issuedGiftRepository.save(redeemed)
+
+        val redemption = Redemption(
+            issuedGiftId = savedGift.id ?: command.issuedGiftId,
+            storeId = command.storeId,
+            amount = command.amount,
+            createdAt = now
+        )
+        val savedRedemption = redemptionRepository.save(redemption)
+
+        publisher.publishEvent(
+            GiftRedeemed(
+                issuedGiftId = savedGift.id ?: command.issuedGiftId,
+                userId = savedGift.userId,
+                storeId = command.storeId,
+                amount = command.amount,
+                occurredAt = now
+            )
+        )
+        return savedGift to savedRedemption
+    }
+
+    @Transactional
+    suspend fun revokeGift(issuedGiftId: UUID, reason: String, correlationId: UUID?) {
+        val issuedGift = issuedGiftRepository.findById(issuedGiftId) ?: return
+        if (issuedGift.state == IssuedGiftState.REDEEMED || issuedGift.state == IssuedGiftState.REVOKED) return
+        val revoked = issuedGift.withState(
+            newState = IssuedGiftState.REVOKED
+        )
+        val saved = issuedGiftRepository.save(revoked)
+        publisher.publishEvent(
+            GiftRevoked(
+                issuedGiftId = saved.id ?: issuedGiftId,
+                userId = saved.userId,
+                reason = reason,
+                occurredAt = Instant.now(),
+                correlationId = correlationId
+            )
+        )
+    }
+
+    @Transactional
+    suspend fun expireOutstanding(now: Instant = Instant.now()): List<IssuedGift> {
+        val expiring = issuedGiftRepository.findExpiringBefore(now).toList()
+        if (expiring.isEmpty()) return emptyList()
+
+        val expired = mutableListOf<IssuedGift>()
+        expiring.forEach { gift ->
+            val updated = gift.withState(IssuedGiftState.EXPIRED)
+            val saved = issuedGiftRepository.save(updated)
+            expired += saved
+            val giftId = saved.id ?: gift.id ?: return@forEach
+            publisher.publishEvent(
+                GiftExpired(
+                    issuedGiftId = giftId,
+                    userId = saved.userId,
+                    occurredAt = now
+                )
+            )
+        }
+        return expired
+    }
+
+    private fun validateCampaignWindow(campaign: Campaign) {
+        if (campaign.startAt != null && campaign.endAt != null) {
+            require(!campaign.endAt.isBefore(campaign.startAt)) { "Campaign endAt must be after startAt" }
+        }
+        if (campaign.source == CampaignSource.POINTS) {
+            require(campaign.price > 0) { "POINTS campaign requires a positive price" }
+        } else {
+            require(campaign.price >= 0) { "Campaign price cannot be negative" }
+        }
+        campaign.totalStock?.let { stock ->
+            require(stock >= 0) { "Total stock cannot be negative" }
+            require(campaign.totalClaimed <= stock) { "Claimed count cannot exceed stock" }
+        }
+    }
+}

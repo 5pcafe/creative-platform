@@ -6,8 +6,13 @@ import org.springframework.modulith.ApplicationModule
     displayName = "Backoffice",
     allowedDependencies = [
         "challenge::challenge-application-service",
-        "challenge :: challenge-domain-model",
-        "shared :: application-model"
+        "challenge::challenge-domain-model",
+        "shared::application-model",
+        "shop::service",
+        "shop::domain-model",
+        "rewards::service",
+        "rewards::domain-model",
+        "storage"
     ]
 )
 class ModuleMetadata {
