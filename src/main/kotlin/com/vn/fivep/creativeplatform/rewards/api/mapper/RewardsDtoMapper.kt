@@ -45,6 +45,7 @@ fun IssuedGift.toResponse(): IssuedGiftResponse =
         giftDescription = giftDescription,
         giftRefId = giftRefId,
         giftRefName = giftRefName,
+        giftTypeImage = imageUrl,
         state = state,
         issuedAt = issuedAt,
         activatedAt = activatedAt,

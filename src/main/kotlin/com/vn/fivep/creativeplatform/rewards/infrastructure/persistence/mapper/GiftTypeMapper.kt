@@ -16,7 +16,6 @@ object GiftTypeMapper {
             name = domain.name,
             description = domain.description,
             code = domain.code,
-            refName = domain.condition.refName,
             imageUrl = domain.image,
             kind = domain.kind.name,
             conditionJson = mapper.writeValueAsString(domain.condition),
@@ -30,8 +29,6 @@ object GiftTypeMapper {
         } else {
             mapper.readValue<GiftCondition>(entity.conditionJson)
         }
-        val enrichedCondition =
-            if (condition.refName == null && entity.refName != null) condition.copy(refName = entity.refName) else condition
 
         return GiftType(
             id = entity.id,
@@ -40,7 +37,7 @@ object GiftTypeMapper {
             code = entity.code,
             image = entity.imageUrl,
             kind = GiftKind.valueOf(entity.kind),
-            condition = enrichedCondition,
+            condition = condition,
             createdAt = entity.createdAt,
             updatedAt = entity.updatedAt
         )

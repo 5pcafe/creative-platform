@@ -31,6 +31,7 @@ data class IssuedGiftResponse(
     val giftDescription: String?,
     val giftRefId: String?,
     val giftRefName: String?,
+    val giftTypeImage: String?,
     val state: IssuedGiftState,
     val issuedAt: Instant,
     val activatedAt: Instant?,

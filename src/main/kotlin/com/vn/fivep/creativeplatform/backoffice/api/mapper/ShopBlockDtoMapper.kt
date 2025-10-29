@@ -1,11 +1,14 @@
 package com.vn.fivep.creativeplatform.backoffice.api.mapper
 
 import com.vn.fivep.creativeplatform.backoffice.api.dto.CreateShopBlockRequest
-import com.vn.fivep.creativeplatform.backoffice.api.dto.ShopBlockResponse
 import com.vn.fivep.creativeplatform.backoffice.api.dto.ShopBlockOrderItem
+import com.vn.fivep.creativeplatform.backoffice.api.dto.ShopBlockResponse
+import com.vn.fivep.creativeplatform.backoffice.api.dto.UpdateShopBlockRequest
 import com.vn.fivep.creativeplatform.shop.application.service.CreateShopBlockCommand
 import com.vn.fivep.creativeplatform.shop.application.service.ReorderShopBlocksCommand
+import com.vn.fivep.creativeplatform.shop.application.service.UpdateShopBlockCommand
 import com.vn.fivep.creativeplatform.shop.domain.model.ShopBlock
+import java.util.UUID
 
 fun CreateShopBlockRequest.toCommand(): CreateShopBlockCommand =
     CreateShopBlockCommand(
@@ -23,6 +26,19 @@ fun CreateShopBlockRequest.toCommand(): CreateShopBlockCommand =
 fun List<ShopBlockOrderItem>.toCommand(): ReorderShopBlocksCommand =
     ReorderShopBlocksCommand(
         priorities = associate { it.blockId to it.priority }
+    )
+
+fun UpdateShopBlockRequest.toCommand(blockId: UUID): UpdateShopBlockCommand =
+    UpdateShopBlockCommand(
+        id = blockId,
+        title = title,
+        description = description,
+        priority = priority,
+        filterCondition = filterCondition,
+        campaignIds = campaignIds,
+        serviceIds = serviceIds,
+        startAt = startAt,
+        endAt = endAt
     )
 
 fun ShopBlock.toResponse(): ShopBlockResponse =

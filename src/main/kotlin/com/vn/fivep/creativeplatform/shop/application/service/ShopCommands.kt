@@ -20,3 +20,15 @@ data class CreateShopBlockCommand(
 data class ReorderShopBlocksCommand(
     val priorities: Map<UUID, Int>
 )
+
+data class UpdateShopBlockCommand(
+    val id: UUID,
+    val title: String,
+    val description: String?,
+    val priority: Int?,
+    val filterCondition: BlockFilterCondition,
+    val campaignIds: List<UUID>,
+    val serviceIds: List<String>,
+    val startAt: Instant?,
+    val endAt: Instant?
+)

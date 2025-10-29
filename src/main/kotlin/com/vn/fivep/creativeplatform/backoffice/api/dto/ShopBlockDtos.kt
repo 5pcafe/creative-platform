@@ -42,3 +42,18 @@ data class ShopBlockOrderItem(
 data class UpdateShopBlockOrderRequest(
     val items: List<ShopBlockOrderItem>
 )
+
+data class UpdateShopBlockStatusRequest(
+    val status: BlockStatus
+)
+
+data class UpdateShopBlockRequest(
+    val title: String,
+    val description: String? = null,
+    val priority: Int? = null,
+    val filterCondition: BlockFilterCondition,
+    val campaignIds: List<UUID> = emptyList(),
+    val serviceIds: List<String> = emptyList(),
+    val startAt: Instant? = null,
+    val endAt: Instant? = null
+)

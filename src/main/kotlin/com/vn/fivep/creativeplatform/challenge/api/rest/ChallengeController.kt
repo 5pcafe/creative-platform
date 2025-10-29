@@ -2,10 +2,12 @@ package com.vn.fivep.creativeplatform.challenge.api.rest
 
 import com.vn.fivep.creativeplatform.challenge.api.dto.AttemptWithQuestionsResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.ChallengeGroupResponse
+import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionHistoryResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.SubmitAttemptRequest
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toAttemptWithQuestionsResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toDomain
+import com.vn.fivep.creativeplatform.challenge.api.mapper.toHistoryResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toSummary
 import com.vn.fivep.creativeplatform.challenge.application.service.EvaluationResultCache
@@ -176,8 +178,13 @@ class ChallengeController(
     )
     suspend fun getAttemptHistory(
         @RequestHeader("X-User-Id") userId: String,
-    ): ResponseEntity<Flow<SubmissionResponse>> {
+    ): ResponseEntity<Flow<SubmissionHistoryResponse>> {
         val submissions = submissionService.getUserSubmissions(userId)
-        return ResponseEntity.ok(submissions.map { it.toResponse() })
+        val detailed = submissions.map { submission ->
+            val questionSet = questionSetService.get(submission.questionSetId)
+                ?: error("Question set not found for submission ${submission.id}")
+            submission.toHistoryResponse(questionSet)
+        }
+        return ResponseEntity.ok(detailed)
     }
 }
