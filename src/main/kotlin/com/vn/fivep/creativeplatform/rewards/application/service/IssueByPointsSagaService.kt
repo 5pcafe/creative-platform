@@ -66,7 +66,7 @@ class IssueByPointsSagaService(
                 giftName = giftType.name,
                 giftDescription = giftType.description,
                 giftRefId = giftType.condition.refId,
-                giftRefName = giftType.refName,
+                giftRefName = giftType.condition.refName,
                 state = IssuedGiftState.ISSUED,
                 issuedAt = now,
                 activatedAt = null,

@@ -15,6 +15,7 @@ fun BackofficeGiftConditionDto.toDomain(): GiftCondition =
     GiftCondition(
         serviceIds = serviceIds,
         refId = refId,
+        refName = refName,
         note = note
     )
 
@@ -22,6 +23,7 @@ fun GiftCondition.toDto(): BackofficeGiftConditionDto =
     BackofficeGiftConditionDto(
         serviceIds = serviceIds,
         refId = refId,
+        refName = refName,
         note = note
     )
 
@@ -30,7 +32,6 @@ fun GiftTypeRequest.toCommand(): GiftTypeCommand =
         name = name,
         description = description,
         code = code,
-        refName = refName,
         kind = kind,
         image = image,
         condition = condition.toDomain()
@@ -42,7 +43,6 @@ fun GiftType.toResponse(): GiftTypeResponse =
         name = name,
         description = description,
         code = code,
-        refName = refName,
         kind = kind,
         image = image,
         condition = condition.toDto(),

@@ -12,7 +12,6 @@ data class GiftTypeCommand(
     val name: String,
     val description: String?,
     val code: String,
-    val refName: String?,
     val kind: GiftKind,
     val image: String?,
     val condition: GiftCondition

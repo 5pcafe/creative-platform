@@ -46,7 +46,6 @@ class RewardsService(
             name = command.name,
             description = command.description,
             code = command.code,
-            refName = command.refName,
             kind = command.kind,
             image = command.image,
             condition = command.condition
@@ -62,7 +61,6 @@ class RewardsService(
             name = command.name,
             description = command.description,
             code = command.code,
-            refName = command.refName,
             kind = command.kind,
             image = command.image,
             condition = command.condition

@@ -8,7 +8,6 @@ data class GiftType(
     val name: String,
     val description: String?,
     val code: String,
-    val refName: String?,
     val kind: GiftKind,
     val image: String? = null,
     val condition: GiftCondition,

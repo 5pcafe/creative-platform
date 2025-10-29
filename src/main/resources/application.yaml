@@ -82,7 +82,7 @@ springdoc:
 
 logging:
   level:
-    root: DEBUG
+    root: info
 #    org.springframework.data.r2dbc: DEBUG
 #    org.springframework.r2dbc: DEBUG
 #    io.r2dbc.postgresql: DEBUG

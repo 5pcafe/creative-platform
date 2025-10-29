@@ -16,6 +16,7 @@ fun GiftConditionDto.toDomain(): GiftCondition =
     GiftCondition(
         serviceIds = serviceIds,
         refId = refId,
+        refName = refName,
         note = note
     )
 
@@ -23,6 +24,7 @@ fun GiftCondition.toDto(): GiftConditionDto =
     GiftConditionDto(
         serviceIds = serviceIds,
         refId = refId,
+        refName = refName,
         note = note
     )
 

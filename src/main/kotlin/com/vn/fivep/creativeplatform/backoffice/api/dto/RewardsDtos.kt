@@ -12,6 +12,8 @@ data class BackofficeGiftConditionDto(
     val serviceIds: List<String> = emptyList(),
     @Schema(description = "Reference id mapping to partner catalog", example = "SKU-12345")
     val refId: String?,
+    @Schema(description = "Human readable reference label", example = "Welcome Pack EN")
+    val refName: String? = null,
     @Schema(description = "Optional note or remark for applying the gift", example = "Only valid for new users")
     val note: String? = null
 )
@@ -23,8 +25,6 @@ data class GiftTypeRequest(
     val description: String?,
     @Schema(description = "Unique gift type code", example = "WELCOME10")
     val code: String,
-    @Schema(description = "Reference name for partner catalog", example = "Welcome Pack EN")
-    val refName: String?,
     @Schema(description = "Type of reward")
     val kind: GiftKind,
     @Schema(description = "URL pointing to the gift type illustration")
@@ -37,7 +37,6 @@ data class GiftTypeResponse(
     val name: String,
     val description: String?,
     val code: String,
-    val refName: String?,
     val kind: GiftKind,
     val image: String?,
     val condition: BackofficeGiftConditionDto,

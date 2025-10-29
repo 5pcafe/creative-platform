@@ -16,7 +16,7 @@ object GiftTypeMapper {
             name = domain.name,
             description = domain.description,
             code = domain.code,
-            refName = domain.refName,
+            refName = domain.condition.refName,
             imageUrl = domain.image,
             kind = domain.kind.name,
             conditionJson = mapper.writeValueAsString(domain.condition),
@@ -24,17 +24,25 @@ object GiftTypeMapper {
             updatedAt = domain.updatedAt
         )
 
-    fun toDomain(entity: GiftTypeEntity): GiftType =
-        GiftType(
+    fun toDomain(entity: GiftTypeEntity): GiftType {
+        val condition = if (entity.conditionJson.isBlank()) {
+            GiftCondition(emptyList())
+        } else {
+            mapper.readValue<GiftCondition>(entity.conditionJson)
+        }
+        val enrichedCondition =
+            if (condition.refName == null && entity.refName != null) condition.copy(refName = entity.refName) else condition
+
+        return GiftType(
             id = entity.id,
             name = entity.name,
             description = entity.description,
             code = entity.code,
-            refName = entity.refName,
             image = entity.imageUrl,
             kind = GiftKind.valueOf(entity.kind),
-            condition = if (entity.conditionJson.isBlank()) GiftCondition(emptyList()) else mapper.readValue(entity.conditionJson),
+            condition = enrichedCondition,
             createdAt = entity.createdAt,
             updatedAt = entity.updatedAt
         )
+    }
 }

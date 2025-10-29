@@ -11,6 +11,8 @@ data class GiftConditionDto(
     val serviceIds: List<String> = emptyList(),
     @Schema(description = "Reference id mapping to partner catalog", example = "SKU-12345")
     val refId: String?,
+    @Schema(description = "Human readable reference label", example = "Welcome Pack (EN)")
+    val refName: String? = null,
     @Schema(description = "Optional note or remark for applying the gift", example = "Only valid for new users")
     val note: String? = null
 )
