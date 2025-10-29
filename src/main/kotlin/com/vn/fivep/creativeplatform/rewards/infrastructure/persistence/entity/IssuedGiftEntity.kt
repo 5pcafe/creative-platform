@@ -27,6 +27,8 @@ data class IssuedGiftEntity(
     val giftRefId: String?,
     @Column("gift_ref_name")
     val giftRefName: String?,
+    @Column("image_url")
+    val imageUrl: String?,
     @Column("state")
     val state: String,
     @Column("issued_at")

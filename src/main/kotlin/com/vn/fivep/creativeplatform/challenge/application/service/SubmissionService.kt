@@ -8,6 +8,7 @@ import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
 import com.vn.fivep.creativeplatform.challenge.domain.repository.QuestionSetRepository
 import com.vn.fivep.creativeplatform.challenge.domain.repository.SubmissionRepository
 import com.vn.fivep.creativeplatform.challenge.domain.service.AnswerValidationService
+import kotlinx.coroutines.flow.Flow
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -86,5 +87,10 @@ class SubmissionService(
         } else existing
 
         return bound
+    }
+
+    fun getUserSubmissions(userId: String): Flow<Submission> {
+        logger.info("Fetching submissions for user: $userId")
+        return submissionRepository.findByUser(userId)
     }
 }

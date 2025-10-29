@@ -29,6 +29,8 @@ data class ShopRewardItemResponse(
     val giftTypeName: String,
     val giftTypeDescription: String?,
     val giftTypeRefId: String?,
+    val giftTypeRefName: String?,
+    val image: String?,
     val price: Long,
     val totalStock: Long?,
     val totalClaimed: Long,

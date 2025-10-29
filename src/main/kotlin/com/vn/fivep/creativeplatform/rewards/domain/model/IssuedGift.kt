@@ -13,6 +13,7 @@ data class IssuedGift(
     val giftDescription: String? = null,
     val giftRefId: String? = null,
     val giftRefName: String? = null,
+    val imageUrl: String? = null,
     val state: IssuedGiftState,
     val issuedAt: Instant,
     val activatedAt: Instant?,

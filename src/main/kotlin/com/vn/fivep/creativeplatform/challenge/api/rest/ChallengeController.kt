@@ -17,6 +17,8 @@ import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -165,5 +167,17 @@ class ChallengeController(
     ): ResponseEntity<SubmissionResponse> {
         val submission = submissionService.getById(attemptId)
         return ResponseEntity.ok(submission.toResponse())
+    }
+
+    @GetMapping("/attempts/history")
+    @Operation(
+        summary = "Get user's attempt history",
+        description = "Retrieve the history of challenge attempts made by the user.",
+    )
+    suspend fun getAttemptHistory(
+        @RequestHeader("X-User-Id") userId: String,
+    ): ResponseEntity<Flow<SubmissionResponse>> {
+        val submissions = submissionService.getUserSubmissions(userId)
+        return ResponseEntity.ok(submissions.map { it.toResponse() })
     }
 }

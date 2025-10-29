@@ -1,0 +1,2 @@
+ALTER TABLE issued_gifts
+    ADD COLUMN IF NOT EXISTS image_url TEXT NULL,
