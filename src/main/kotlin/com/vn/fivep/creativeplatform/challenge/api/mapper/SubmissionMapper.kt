@@ -8,9 +8,7 @@ import com.vn.fivep.creativeplatform.challenge.api.dto.AttemptResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.AttemptWithQuestionsResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.QuestionContentResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.QuestionResponse
-import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionHistoryQuestionResponse
-import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionHistoryQuestionSet
-import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionHistoryResponse
+import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionHistoryItemResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.SubmitAttemptRequest
 import com.vn.fivep.creativeplatform.challenge.domain.model.Answer
@@ -97,44 +95,13 @@ fun Submission.toAttemptWithQuestionsResponse(set: QuestionSet): AttemptWithQues
                 content = q.content.toResponse()
             )
         },
+        answers = answers.map(Answer::toResponse),
         startedAt = startedAt
     )
 
-fun Submission.toHistoryResponse(set: QuestionSet): SubmissionHistoryResponse {
-    val attemptId = id ?: error("Submission id missing")
-    val questionSetId = set.id ?: error("Question set id missing")
-    val answersByQuestionId = answers.associateBy { it.questionId }
-
-    return SubmissionHistoryResponse(
-        attemptId = attemptId,
-        userId = userId,
-        state = state,
-        startedAt = startedAt,
-        submittedAt = submittedAt,
-        evaluatedAt = evaluatedAt,
-        score = score,
-        feedback = feedback,
-        questionSet = SubmissionHistoryQuestionSet(
-            id = questionSetId,
-            title = set.title,
-            description = set.description,
-            objective = set.objective.name,
-            banner = set.banner
-        ),
-        questions = set.questions
-            .sortedBy { it.position }
-            .map { question ->
-                val questionId = question.id ?: error("Question id missing for set $questionSetId")
-                val answer = answersByQuestionId[questionId]
-
-                SubmissionHistoryQuestionResponse(
-                    id = questionId,
-                    type = question.type.name,
-                    prompt = question.prompt,
-                    position = question.position,
-                    content = question.content.toResponse(),
-                    answer = answer?.content?.toResponse()
-                )
-            }
+fun Submission.toHistoryItemResponse(set: QuestionSet): SubmissionHistoryItemResponse =
+    SubmissionHistoryItemResponse(
+        attemptId = id ?: error("Submission id missing"),
+        questionSetTitle = set.title,
+        score = score
     )
-}

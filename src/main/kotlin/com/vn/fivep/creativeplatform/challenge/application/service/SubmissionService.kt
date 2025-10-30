@@ -78,6 +78,8 @@ class SubmissionService(
     suspend fun getById(attemptId: UUID): Submission =
         submissionRepository.findById(attemptId) ?: error("Attempt not found")
 
+    suspend fun getByIdForUser(attemptId: UUID, userId: String): Submission =
+        submissionRepository.findByIdForUser(attemptId, userId) ?: error("Attempt not found for user")
 
     @Transactional
     suspend fun assignUserAndAwardIfReady(attemptId: UUID, userId: String): Submission {

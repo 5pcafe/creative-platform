@@ -27,34 +27,10 @@ data class SubmissionResponse(
     val answers: List<AnswerResponse>
 )
 
-data class SubmissionHistoryResponse(
+data class SubmissionHistoryItemResponse(
     val attemptId: UUID,
-    val userId: String?,
-    val state: SubmissionState,
-    val startedAt: Instant,
-    val submittedAt: Instant?,
-    val evaluatedAt: Instant?,
-    val score: Int?,
-    val feedback: String?,
-    val questionSet: SubmissionHistoryQuestionSet,
-    val questions: List<SubmissionHistoryQuestionResponse>
-)
-
-data class SubmissionHistoryQuestionSet(
-    val id: UUID,
-    val title: String,
-    val description: String,
-    val objective: String,
-    val banner: String?
-)
-
-data class SubmissionHistoryQuestionResponse(
-    val id: UUID,
-    val type: String,
-    val prompt: String,
-    val position: Int,
-    val content: QuestionContentResponse,
-    val answer: AnswerContentResponse?
+    val questionSetTitle: String,
+    val score: Int?
 )
 
 data class SubmitAttemptRequest(
@@ -121,7 +97,8 @@ data class AttemptWithQuestionsResponse(
     val title: String,
     val description: String,
     val objective: String,
-    val questions: List<QuestionResponse>
+    val questions: List<QuestionResponse>,
+    val answers: List<AnswerResponse> = emptyList()
 )
 
 data class QuestionResponse(

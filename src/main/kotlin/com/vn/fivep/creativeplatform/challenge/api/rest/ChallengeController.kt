@@ -2,12 +2,12 @@ package com.vn.fivep.creativeplatform.challenge.api.rest
 
 import com.vn.fivep.creativeplatform.challenge.api.dto.AttemptWithQuestionsResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.ChallengeGroupResponse
-import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionHistoryResponse
+import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionHistoryItemResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.SubmitAttemptRequest
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toAttemptWithQuestionsResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toDomain
-import com.vn.fivep.creativeplatform.challenge.api.mapper.toHistoryResponse
+import com.vn.fivep.creativeplatform.challenge.api.mapper.toHistoryItemResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toSummary
 import com.vn.fivep.creativeplatform.challenge.application.service.EvaluationResultCache
@@ -178,13 +178,28 @@ class ChallengeController(
     )
     suspend fun getAttemptHistory(
         @RequestHeader("X-User-Id") userId: String,
-    ): ResponseEntity<Flow<SubmissionHistoryResponse>> {
+    ): ResponseEntity<Flow<SubmissionHistoryItemResponse>> {
         val submissions = submissionService.getUserSubmissions(userId)
-        val detailed = submissions.map { submission ->
+        val historyItems = submissions.map { submission ->
             val questionSet = questionSetService.get(submission.questionSetId)
                 ?: error("Question set not found for submission ${submission.id}")
-            submission.toHistoryResponse(questionSet)
+            submission.toHistoryItemResponse(questionSet)
         }
-        return ResponseEntity.ok(detailed)
+        return ResponseEntity.ok(historyItems)
+    }
+
+    @GetMapping("/attempts/history/{attemptId}")
+    @Operation(
+        summary = "Get attempt history detail",
+        description = "Retrieve attempt details including questions for the specified attempt.",
+    )
+    suspend fun getAttemptHistoryDetail(
+        @PathVariable attemptId: UUID,
+        @RequestHeader("X-User-Id") userId: String,
+    ): ResponseEntity<AttemptWithQuestionsResponse> {
+        val submission = submissionService.getByIdForUser(attemptId, userId)
+        val questionSet = questionSetService.get(submission.questionSetId)
+            ?: error("Question set not found for submission ${submission.id}")
+        return ResponseEntity.ok(submission.toAttemptWithQuestionsResponse(questionSet))
     }
 }
