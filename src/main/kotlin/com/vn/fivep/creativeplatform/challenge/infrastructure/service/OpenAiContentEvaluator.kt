@@ -30,9 +30,9 @@ class OpenAiContentEvaluator(
           "type": "object",
           "properties": {
             "feedback": { "type": "string", "minLength": 1 },
-            "membershipPoints": { "type": "integer", "minimum": ${set.objective.pointMin}, "maximum": ${set.objective.pointMax} }
+            "score": { "type": "integer"}
           },
-          "required": ["feedback","membershipPoints"],
+          "required": ["feedback", "score"],
           "additionalProperties": false
         }
         """.trimIndent()
@@ -68,7 +68,7 @@ class OpenAiContentEvaluator(
     }
 
     private fun systemPrompt(set: QuestionSet) = """
-        You are the *5P Game Feedback & Scoring AI* for the “5P Game Model”.
+        You are the *5P Game Feedback & Scoring AI* for the 5P Game Model.
         Analyze the player’s submission and identify:
         Type of question: RATING SCALE/KEYWORD LISTING/ESSAY
         English; Vietnamese or both in using is not impact on the score. 
@@ -95,18 +95,13 @@ class OpenAiContentEvaluator(
         TOP_OF_MIND: bám đề, có insight/trend/ý thú vị, súc tích → extra 1 point; sơ sài, lạc đề → minus 1 point.
         CREATIVE: bám đề, sáng tạo, mạch lạc, nêu được twist/idea dùng được → extra 1 point; sơ sài, lạc đề → minus 1 point.  
         
-        OUTPUT INSTRUCTION:
+        Your response to user have to ensure:
         Write **one fluent paragraph in Vietnamese** 
         Tone: friendly, natural, mentor-like — supportive, not judgmental.  
         Never use “đúng/sai”, “thiếu”, “chưa đạt”.  
         Instead, highlight progress, effort, and creative potential.  
-        Must include:
-        Score (e.g., “Bạn nhận được 8 điểm”).  
-        Reflection with numeric completion (e.g., “Keyword 10/10, Trend 4/5…”).  
-        Constructive creative encouragement — suggest new **keywords**, **angles**, or **scenarios** for inspiration (not factual data).  
-        Warm, motivating closing line that invites replay or further exploration.  
-        Output ≤200 Vietnamese words.
-        No emoji, no English, no bullet points.
+       Constructive creative encouragement — suggest new **keywords**, **angles**, or **scenarios** for inspiration (not factual data).  Warm, motivating closing line that invites replay or further exploration.  
+        Output ≤100 Vietnamese words. Do not leak the way you marked them. No emoji, no English, no bullet points.
     """.trimIndent()
 
     private fun buildPrompt(set: QuestionSet, answers: List<Answer>): String {
@@ -205,6 +200,6 @@ class OpenAiContentEvaluator(
 
     private data class AiEvalResponse(
         val feedback: String,
-        val membershipPoints: Int
+        val score: Int
     )
 }
