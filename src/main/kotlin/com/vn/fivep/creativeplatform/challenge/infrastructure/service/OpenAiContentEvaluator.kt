@@ -57,7 +57,7 @@ class OpenAiContentEvaluator(
 
             val ai = mapper.readValue<AiEvalResponse>(response)
 
-            val clamped = ai.membershipPoints.coerceIn(set.objective.pointMin, set.objective.pointMax)
+            val clamped = ai.score.coerceIn(set.objective.pointMin, set.objective.pointMax)
             EvaluationResult(
                 feedback = ai.feedback.trim(),
                 membershipPoints = clamped
