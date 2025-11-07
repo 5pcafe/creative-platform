@@ -31,6 +31,7 @@ class QuestionSetBackofficeService(
                 questions = payload.questions,
                 priority = payload.priority,
                 banner = bannerUrl,
+                hideOnChallenge = payload.hideOnChallenge,
                 createdAt = null,
                 updatedAt = null
             )
@@ -54,7 +55,8 @@ class QuestionSetBackofficeService(
                 group = payload.group,
                 questions = payload.questions,
                 priority = payload.priority,
-                banner = bannerUrl
+                banner = bannerUrl,
+                hideOnChallenge = payload.hideOnChallenge
             )
         )
         return updated.toResponse()

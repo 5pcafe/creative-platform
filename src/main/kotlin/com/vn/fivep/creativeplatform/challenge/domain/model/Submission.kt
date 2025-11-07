@@ -53,7 +53,10 @@ data class Answer(
 )
 
 sealed interface AnswerContent {
-    data class Choice(val selectedIndexes: List<Int>) : AnswerContent
+    data class Choice(
+        val selectedIndexes: List<Int>,
+        val selectedValues: List<String> = emptyList()
+    ) : AnswerContent
     data class Essay(val text: String) : AnswerContent
     data class Rating(val value: Int) : AnswerContent
     data class KeywordList(val keywords: List<String>) : AnswerContent

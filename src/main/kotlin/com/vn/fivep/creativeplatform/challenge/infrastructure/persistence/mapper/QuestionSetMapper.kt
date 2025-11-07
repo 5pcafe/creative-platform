@@ -27,6 +27,7 @@ object QuestionSetMapper {
             status = domain.status.name,
             group = domain.group,
             priority = domain.priority,
+            hideOnChallenge = domain.hideOnChallenge,
             createdAt = domain.createdAt,
             updatedAt = domain.updatedAt
         )
@@ -53,6 +54,7 @@ object QuestionSetMapper {
             status = QuestionSetStatus.valueOf(set.status),
             group = set.group.toSet(),
             priority = set.priority,
+            hideOnChallenge = set.hideOnChallenge,
             createdAt = set.createdAt,
             updatedAt = set.updatedAt,
             questions = qEntities.sortedBy { it.position }.map { e ->
@@ -75,4 +77,3 @@ object QuestionSetMapper {
         )
 
 }
-

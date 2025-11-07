@@ -147,7 +147,10 @@ class OpenAiContentEvaluator(
 
     private fun AnswerContent.toMap(): Any =
         when (this) {
-            is AnswerContent.Choice      -> mapOf("selectedIndexes" to selectedIndexes)
+            is AnswerContent.Choice      -> mapOf(
+                "selectedIndexes" to selectedIndexes,
+                "selectedValues" to selectedValues
+            )
             is AnswerContent.Essay       -> mapOf("text" to text)
             is AnswerContent.Rating      -> mapOf("value" to value)
             is AnswerContent.KeywordList -> mapOf("keywords" to keywords)

@@ -63,6 +63,17 @@ open class QuestionSetRepositoryImpl(
     override suspend fun countByStatus(status: String?): Long =
         setRepo.countByStatus(status)
 
+    override suspend fun findVisiblePublishedPaged(sort: String, limit: Int, offset: Int): List<QuestionSet> {
+        val sets = setRepo.findPublishedVisiblePaged(sort, limit, offset).toList()
+        return sets.map { s ->
+            val qs = questionRepo.findBySetId(s.id!!).toList()
+            QuestionSetMapper.toDomain(s, qs)
+        }
+    }
+
+    override suspend fun countVisiblePublished(): Long =
+        setRepo.countPublishedVisible()
+
 
     private fun normalizeSort(sort: String): String =
         when (sort) {

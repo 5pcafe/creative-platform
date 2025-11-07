@@ -1,0 +1,2 @@
+ALTER TABLE question_sets
+    ADD COLUMN IF NOT EXISTS hide_on_challenge BOOLEAN NOT NULL DEFAULT FALSE;

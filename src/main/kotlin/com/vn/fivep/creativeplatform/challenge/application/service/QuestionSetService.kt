@@ -63,11 +63,10 @@ class QuestionSetService(
         size: Int,
         sort: String = "updatedAt"
     ): PagedResult<QuestionSet> {
-        val status = QuestionSetStatus.PUBLISHED.name
         val offset = page * size
 
-        val entities = repo.findPagedByStatus(status, sort, size, offset).toList()
-        val total = repo.countByStatus(status)
+        val entities = repo.findVisiblePublishedPaged(sort, size, offset)
+        val total = repo.countVisiblePublished()
 
         return PagedResult(
             items = entities,

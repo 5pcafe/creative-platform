@@ -60,7 +60,10 @@ object SubmissionMapper {
                 is AnswerContent.KeywordList -> ContentType.KEYWORD_LIST
             }.name,
             payload = when (val content = answer.content) {
-                is AnswerContent.Choice -> mapOf("selectedIndexes" to content.selectedIndexes)
+                is AnswerContent.Choice -> mapOf(
+                    "selectedIndexes" to content.selectedIndexes,
+                    "selectedValues" to content.selectedValues
+                )
                 is AnswerContent.Essay -> mapOf("text" to content.text)
                 is AnswerContent.Rating -> mapOf("value" to content.value)
                 is AnswerContent.KeywordList -> mapOf("keywords" to content.keywords)
@@ -74,7 +77,8 @@ object SubmissionMapper {
             ContentType.CHOICE -> {
                 val indexes = (stored.payload["selectedIndexes"] as? List<*>)?.map { (it as Number).toInt() }
                     ?: emptyList()
-                AnswerContent.Choice(indexes)
+                val values = (stored.payload["selectedValues"] as? List<*>)?.map { it.toString() } ?: emptyList()
+                AnswerContent.Choice(indexes, values)
             }
 
             ContentType.ESSAY -> {

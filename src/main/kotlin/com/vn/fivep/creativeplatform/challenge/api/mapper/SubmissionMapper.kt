@@ -50,7 +50,7 @@ private fun AnswerRequest.toDomain(): Answer =
 
 private fun AnswerContentRequest.toDomain(): AnswerContent =
     when (this) {
-        is AnswerContentRequest.Choice -> AnswerContent.Choice(selectedIndexes)
+        is AnswerContentRequest.Choice -> AnswerContent.Choice(selectedIndexes, selectedValues)
         is AnswerContentRequest.Essay -> AnswerContent.Essay(text)
         is AnswerContentRequest.Rating -> AnswerContent.Rating(value)
         is AnswerContentRequest.KeywordList -> AnswerContent.KeywordList(keywords)
@@ -64,7 +64,7 @@ private fun Answer.toResponse(): AnswerResponse =
 
 private fun AnswerContent.toResponse(): AnswerContentResponse =
     when (this) {
-        is AnswerContent.Choice -> AnswerContentResponse.Choice(selectedIndexes)
+        is AnswerContent.Choice -> AnswerContentResponse.Choice(selectedIndexes, selectedValues)
         is AnswerContent.Essay -> AnswerContentResponse.Essay(text)
         is AnswerContent.Rating -> AnswerContentResponse.Rating(value)
         is AnswerContent.KeywordList -> AnswerContentResponse.KeywordList(keywords)

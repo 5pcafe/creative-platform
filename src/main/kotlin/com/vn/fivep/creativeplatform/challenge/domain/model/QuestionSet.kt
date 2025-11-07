@@ -13,6 +13,7 @@ data class QuestionSet(
     val group: Set<String>,
     val questions: List<Question>,
     val priority: Int = 0,
+    val hideOnChallenge: Boolean = false,
     val createdAt: Instant?,
     val updatedAt: Instant?,
 ) {

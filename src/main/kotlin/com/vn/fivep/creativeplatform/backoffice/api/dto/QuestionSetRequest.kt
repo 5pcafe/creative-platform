@@ -15,6 +15,7 @@ data class QuestionSetUpsertRequest(
     val group: Set<String>,
     val questions: List<Question>,
     val priority: Int = 0,
+    val hideOnChallenge: Boolean = false,
 )
 
 data class QuestionSetResponse(
@@ -27,6 +28,7 @@ data class QuestionSetResponse(
     val questions: List<Question>,
     val priority: Int,
     val banner: String?,
+    val hideOnChallenge: Boolean,
     val createdAt: Instant?,
     val updatedAt: Instant?
 )
@@ -41,6 +43,7 @@ fun QuestionSet.toResponse() = QuestionSetResponse(
     questions = questions,
     priority = priority,
     banner = banner,
+    hideOnChallenge = hideOnChallenge,
     createdAt = createdAt,
     updatedAt = updatedAt
 )
@@ -58,4 +61,3 @@ data class QuestionSetBatchResponse(
     val succeeded: Int,
     val failed: Int
 )
-

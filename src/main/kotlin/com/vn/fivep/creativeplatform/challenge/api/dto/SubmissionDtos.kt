@@ -56,7 +56,10 @@ data class AnswerResponse(
 )
 sealed interface AnswerContentRequest {
     @JsonTypeName("CHOICE")
-    data class Choice(val selectedIndexes: List<Int>) : AnswerContentRequest
+    data class Choice(
+        val selectedIndexes: List<Int>,
+        val selectedValues: List<String> = emptyList()
+    ) : AnswerContentRequest
 
     @JsonTypeName("ESSAY")
     data class Essay(val text: String) : AnswerContentRequest
@@ -77,7 +80,10 @@ sealed interface AnswerContentRequest {
 )
 sealed interface AnswerContentResponse {
     @JsonTypeName("CHOICE")
-    data class Choice(val selectedIndexes: List<Int>) : AnswerContentResponse
+    data class Choice(
+        val selectedIndexes: List<Int>,
+        val selectedValues: List<String> = emptyList()
+    ) : AnswerContentResponse
 
     @JsonTypeName("ESSAY")
     data class Essay(val text: String) : AnswerContentResponse

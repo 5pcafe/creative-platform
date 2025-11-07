@@ -70,6 +70,20 @@ object AnswerValidationService {
         require(unique.all { it in range }) {
             "Selected choice indexes $unique are outside the allowed range $range."
         }
+
+        if (content.selectedValues.isNotEmpty()) {
+            require(content.selectedValues.size == content.selectedIndexes.size) {
+                "selectedValues must match the number of selectedIndexes."
+            }
+            content.selectedIndexes.forEachIndexed { idx, selectedIndex ->
+                val expectedValue = question.options[selectedIndex]
+                val providedValue = content.selectedValues[idx]
+                require(providedValue.isNotBlank()) { "selectedValues must not contain blank entries." }
+                require(providedValue == expectedValue) {
+                    "selectedValues[$idx] does not match option at index $selectedIndex."
+                }
+            }
+        }
     }
 
     private fun validateEssayAnswer(content: AnswerContent) {

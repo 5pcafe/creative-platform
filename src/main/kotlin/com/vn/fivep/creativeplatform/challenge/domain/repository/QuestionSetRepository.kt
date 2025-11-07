@@ -20,6 +20,14 @@ interface QuestionSetRepository {
 
     suspend fun countByStatus(status: String?): Long
 
+    suspend fun findVisiblePublishedPaged(
+        sort: String,
+        limit: Int,
+        offset: Int
+    ): List<QuestionSet>
+
+    suspend fun countVisiblePublished(): Long
+
     suspend fun findPublishedPageExcludingUser(userId: String, sort: String, limit: Int, offset: Int): List<QuestionSet>
 
     suspend fun countPublishedExcludingUser(userId: String): Long

@@ -23,6 +23,8 @@ data class QuestionSetEntity(
     @Column("groups")
     val group: Set<String>,
     val priority: Int,
+    @Column("hide_on_challenge")
+    val hideOnChallenge: Boolean = false,
 
     override val id: UUID? = null,
     override val createdAt: Instant? = null,
