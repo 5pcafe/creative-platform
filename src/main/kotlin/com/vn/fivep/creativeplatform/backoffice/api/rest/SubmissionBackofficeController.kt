@@ -1,11 +1,12 @@
 package com.vn.fivep.creativeplatform.backoffice.api.rest
 
+import com.vn.fivep.creativeplatform.backoffice.api.dto.SubmissionListItemResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.AttemptWithQuestionsResponse
-import com.vn.fivep.creativeplatform.challenge.api.dto.SubmissionHistoryItemResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toAttemptWithQuestionsResponse
-import com.vn.fivep.creativeplatform.challenge.api.mapper.toHistoryItemResponse
 import com.vn.fivep.creativeplatform.challenge.application.service.QuestionSetService
 import com.vn.fivep.creativeplatform.challenge.application.service.SubmissionService
+import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSet
+import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
@@ -34,12 +35,12 @@ class SubmissionBackofficeController(
     suspend fun listSubmissions(
         @RequestParam(required = false) userId: String?,
         @RequestParam(required = false) questionSetId: UUID?
-    ): ResponseEntity<Flow<SubmissionHistoryItemResponse>> {
+    ): ResponseEntity<Flow<SubmissionListItemResponse>> {
         val submissions = submissionService.getSubmissions(userId, questionSetId)
         val historyItems = submissions.map { submission ->
             val questionSet = questionSetService.get(submission.questionSetId)
                 ?: error("Question set not found for submission ${submission.id}")
-            submission.toHistoryItemResponse(questionSet)
+            submission.toBackofficeListItem(questionSet)
         }
         return ResponseEntity.ok(historyItems)
     }
@@ -57,4 +58,14 @@ class SubmissionBackofficeController(
             ?: error("Question set not found for submission ${submission.id}")
         return ResponseEntity.ok(submission.toAttemptWithQuestionsResponse(questionSet))
     }
+
+    private fun Submission.toBackofficeListItem(set: QuestionSet): SubmissionListItemResponse =
+        SubmissionListItemResponse(
+            id = id ?: error("Submission id missing"),
+            userId = userId,
+            questionSetId = questionSetId,
+            questionSetTitle = set.title,
+            score = score,
+            submittedAt = submittedAt
+        )
 }

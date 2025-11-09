@@ -66,7 +66,7 @@ class QuestionSetController(
 
         val results = bodies.mapIndexed { idx, req ->
             runCatching {
-                val created = app.create(req, banner = null)
+                val created = app.create(req)
                 QuestionSetBatchResult(index = idx, success = true, id = created.id)
             }.getOrElse { ex ->
                 QuestionSetBatchResult(index = idx, success = false, error = ex.message ?: "unknown error")
