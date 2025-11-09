@@ -8,6 +8,9 @@ import java.util.UUID
 
 interface SubmissionR2dbcRepository : CoroutineCrudRepository<SubmissionEntity, UUID> {
 
+    @Query("select * from submissions order by created_at desc")
+    fun findAllOrdered(): Flow<SubmissionEntity>
+
     @Query("select * from submissions where id = :id and user_id = :userId")
     suspend fun findForUser(id: UUID, userId: String): SubmissionEntity?
 
@@ -16,6 +19,9 @@ interface SubmissionR2dbcRepository : CoroutineCrudRepository<SubmissionEntity, 
 
     @Query("select * from submissions where question_set_id = :setId order by created_at desc")
     fun findBySet(setId: UUID): Flow<SubmissionEntity>
+
+    @Query("select * from submissions where user_id = :userId and question_set_id = :setId order by created_at desc")
+    fun findByUserAndSet(userId: String, setId: UUID): Flow<SubmissionEntity>
 
     @Query("""
         update submissions 

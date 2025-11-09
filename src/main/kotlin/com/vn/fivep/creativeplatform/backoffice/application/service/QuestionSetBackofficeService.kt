@@ -15,11 +15,7 @@ class QuestionSetBackofficeService(
     private val qsService: QuestionSetService,
     private val storage: FileStorageService
 ) {
-    suspend fun create(payload: QuestionSetUpsertRequest, banner: FilePart?): QuestionSetResponse {
-        val bannerUrl = banner?.let {
-            storage.uploadPart(it, folder = "question-sets/banners", publicRead = true).toString()
-        } ?: payload.banner
-
+    suspend fun create(payload: QuestionSetUpsertRequest): QuestionSetResponse {
         val saved = qsService.create(
             QuestionSet(
                 id = null,
@@ -30,7 +26,7 @@ class QuestionSetBackofficeService(
                 group = payload.group,
                 questions = payload.questions,
                 priority = payload.priority,
-                banner = bannerUrl,
+                banner = payload.banner,
                 hideOnChallenge = payload.hideOnChallenge,
                 createdAt = null,
                 updatedAt = null

@@ -51,13 +51,11 @@ class QuestionSetController(
     suspend fun get(@PathVariable id: UUID): QuestionSet =
         svc.get(id) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
-    @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PostMapping
     suspend fun create(
-        @RequestPart("payload") payloadJson: String,
-        @RequestPart(name = "banner", required = false) banner: FilePart?
+        @RequestBody payload: QuestionSetUpsertRequest,
     ): QuestionSetResponse {
-        val payload = objectMapper.readValue(payloadJson, QuestionSetUpsertRequest::class.java)
-        return app.create(payload, banner)
+        return app.create(payload)
     }
 
     @PostMapping("/batch")

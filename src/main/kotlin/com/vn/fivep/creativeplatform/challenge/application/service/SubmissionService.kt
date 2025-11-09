@@ -95,4 +95,23 @@ class SubmissionService(
         logger.info("Fetching submissions for user: $userId")
         return submissionRepository.findByUser(userId)
     }
+
+    fun getSubmissionsByQuestionSet(questionSetId: UUID): Flow<Submission> {
+        logger.info("Fetching submissions for question set: $questionSetId")
+        return submissionRepository.findByQuestionSet(questionSetId)
+    }
+
+    fun getSubmissions(userId: String?, questionSetId: UUID?): Flow<Submission> {
+        logger.info("Fetching submissions with filters userId={}, questionSetId={}", userId, questionSetId)
+        return when {
+            userId != null && questionSetId != null ->
+                submissionRepository.findByUserAndQuestionSet(userId, questionSetId)
+            userId != null ->
+                submissionRepository.findByUser(userId)
+            questionSetId != null ->
+                submissionRepository.findByQuestionSet(questionSetId)
+            else ->
+                submissionRepository.findAll()
+        }
+    }
 }

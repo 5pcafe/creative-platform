@@ -7,6 +7,7 @@ import org.springframework.modulith.ApplicationModule
     allowedDependencies = [
         "challenge::challenge-application-service",
         "challenge::challenge-domain-model",
+        "challenge::dto",
         "shared::application-model",
         "shop::service",
         "shop::domain-model",

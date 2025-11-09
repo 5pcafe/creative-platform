@@ -30,11 +30,17 @@ class SubmissionRepositoryImpl(
     override suspend fun findByIdForUser(id: UUID, userId: String): Submission? =
         submissionR2dbcRepository.findForUser(id, userId)?.let(SubmissionMapper::toDomain)
 
+    override fun findAll(): Flow<Submission> =
+        submissionR2dbcRepository.findAllOrdered().map(SubmissionMapper::toDomain)
+
     override fun findByUser(userId: String): Flow<Submission> =
         submissionR2dbcRepository.findByUser(userId).map(SubmissionMapper::toDomain)
 
     override fun findByQuestionSet(setId: UUID): Flow<Submission> =
         submissionR2dbcRepository.findBySet(setId).map(SubmissionMapper::toDomain)
+
+    override fun findByUserAndQuestionSet(userId: String, setId: UUID): Flow<Submission> =
+        submissionR2dbcRepository.findByUserAndSet(userId, setId).map(SubmissionMapper::toDomain)
 
     @Transactional
     override suspend fun bindUser(id: UUID, userId: String): Submission? =
