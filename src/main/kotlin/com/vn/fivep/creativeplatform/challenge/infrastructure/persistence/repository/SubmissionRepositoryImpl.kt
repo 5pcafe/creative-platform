@@ -5,6 +5,7 @@ import com.vn.fivep.creativeplatform.challenge.domain.repository.SubmissionRepos
 import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.mapper.SubmissionMapper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -41,6 +42,37 @@ class SubmissionRepositoryImpl(
 
     override fun findByUserAndQuestionSet(userId: String, setId: UUID): Flow<Submission> =
         submissionR2dbcRepository.findByUserAndSet(userId, setId).map(SubmissionMapper::toDomain)
+
+    override suspend fun findAllPaged(limit: Int, offset: Int): List<Submission> =
+        submissionR2dbcRepository.findAllPaged(limit, offset)
+            .map(SubmissionMapper::toDomain)
+            .toList()
+
+    override suspend fun countAll(): Long = submissionR2dbcRepository.countAll()
+
+    override suspend fun findByUserPaged(userId: String, limit: Int, offset: Int): List<Submission> =
+        submissionR2dbcRepository.findByUserPaged(userId, limit, offset)
+            .map(SubmissionMapper::toDomain)
+            .toList()
+
+    override suspend fun countByUser(userId: String): Long =
+        submissionR2dbcRepository.countByUser(userId)
+
+    override suspend fun findByQuestionSetPaged(setId: UUID, limit: Int, offset: Int): List<Submission> =
+        submissionR2dbcRepository.findBySetPaged(setId, limit, offset)
+            .map(SubmissionMapper::toDomain)
+            .toList()
+
+    override suspend fun countByQuestionSet(setId: UUID): Long =
+        submissionR2dbcRepository.countBySet(setId)
+
+    override suspend fun findByUserAndQuestionSetPaged(userId: String, setId: UUID, limit: Int, offset: Int): List<Submission> =
+        submissionR2dbcRepository.findByUserAndSetPaged(userId, setId, limit, offset)
+            .map(SubmissionMapper::toDomain)
+            .toList()
+
+    override suspend fun countByUserAndQuestionSet(userId: String, setId: UUID): Long =
+        submissionR2dbcRepository.countByUserAndSet(userId, setId)
 
     @Transactional
     override suspend fun bindUser(id: UUID, userId: String): Submission? =

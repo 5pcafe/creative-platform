@@ -7,10 +7,9 @@ import com.vn.fivep.creativeplatform.challenge.application.service.QuestionSetSe
 import com.vn.fivep.creativeplatform.challenge.application.service.SubmissionService
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSet
 import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
+import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -34,15 +33,23 @@ class SubmissionBackofficeController(
     @GetMapping
     suspend fun listSubmissions(
         @RequestParam(required = false) userId: String?,
-        @RequestParam(required = false) questionSetId: UUID?
-    ): ResponseEntity<Flow<SubmissionListItemResponse>> {
-        val submissions = submissionService.getSubmissions(userId, questionSetId)
-        val historyItems = submissions.map { submission ->
+        @RequestParam(required = false) questionSetId: UUID?,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+    ): ResponseEntity<PagedResult<SubmissionListItemResponse>> {
+        val pagedSubmissions = submissionService.getSubmissionsPaged(userId, questionSetId, page, size)
+        val items = pagedSubmissions.items.map { submission ->
             val questionSet = questionSetService.get(submission.questionSetId)
                 ?: error("Question set not found for submission ${submission.id}")
             submission.toBackofficeListItem(questionSet)
         }
-        return ResponseEntity.ok(historyItems)
+        val response = PagedResult(
+            items = items,
+            total = pagedSubmissions.total,
+            page = pagedSubmissions.page,
+            size = pagedSubmissions.size
+        )
+        return ResponseEntity.ok(response)
     }
 
     @Operation(

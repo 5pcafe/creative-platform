@@ -8,6 +8,7 @@ import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
 import com.vn.fivep.creativeplatform.challenge.domain.repository.QuestionSetRepository
 import com.vn.fivep.creativeplatform.challenge.domain.repository.SubmissionRepository
 import com.vn.fivep.creativeplatform.challenge.domain.service.AnswerValidationService
+import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import kotlinx.coroutines.flow.Flow
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
@@ -113,5 +114,33 @@ class SubmissionService(
             else ->
                 submissionRepository.findAll()
         }
+    }
+
+    suspend fun getSubmissionsPaged(
+        userId: String?,
+        questionSetId: UUID?,
+        page: Int,
+        size: Int
+    ): PagedResult<Submission> {
+        val offset = page * size
+        val (items, total) = when {
+            userId != null && questionSetId != null ->
+                submissionRepository.findByUserAndQuestionSetPaged(userId, questionSetId, size, offset) to
+                    submissionRepository.countByUserAndQuestionSet(userId, questionSetId)
+            userId != null ->
+                submissionRepository.findByUserPaged(userId, size, offset) to submissionRepository.countByUser(userId)
+            questionSetId != null ->
+                submissionRepository.findByQuestionSetPaged(questionSetId, size, offset) to
+                    submissionRepository.countByQuestionSet(questionSetId)
+            else ->
+                submissionRepository.findAllPaged(size, offset) to submissionRepository.countAll()
+        }
+
+        return PagedResult(
+            items = items,
+            total = total,
+            page = page,
+            size = size
+        )
     }
 }

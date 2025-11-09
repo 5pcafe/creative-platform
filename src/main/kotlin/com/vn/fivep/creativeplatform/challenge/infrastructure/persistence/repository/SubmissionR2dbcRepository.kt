@@ -23,6 +23,30 @@ interface SubmissionR2dbcRepository : CoroutineCrudRepository<SubmissionEntity, 
     @Query("select * from submissions where user_id = :userId and question_set_id = :setId order by created_at desc")
     fun findByUserAndSet(userId: String, setId: UUID): Flow<SubmissionEntity>
 
+    @Query("select * from submissions order by created_at desc limit :limit offset :offset")
+    fun findAllPaged(limit: Int, offset: Int): Flow<SubmissionEntity>
+
+    @Query("select * from submissions where user_id = :userId order by created_at desc limit :limit offset :offset")
+    fun findByUserPaged(userId: String, limit: Int, offset: Int): Flow<SubmissionEntity>
+
+    @Query("select * from submissions where question_set_id = :setId order by created_at desc limit :limit offset :offset")
+    fun findBySetPaged(setId: UUID, limit: Int, offset: Int): Flow<SubmissionEntity>
+
+    @Query("select * from submissions where user_id = :userId and question_set_id = :setId order by created_at desc limit :limit offset :offset")
+    fun findByUserAndSetPaged(userId: String, setId: UUID, limit: Int, offset: Int): Flow<SubmissionEntity>
+
+    @Query("select count(*) from submissions")
+    suspend fun countAll(): Long
+
+    @Query("select count(*) from submissions where user_id = :userId")
+    suspend fun countByUser(userId: String): Long
+
+    @Query("select count(*) from submissions where question_set_id = :setId")
+    suspend fun countBySet(setId: UUID): Long
+
+    @Query("select count(*) from submissions where user_id = :userId and question_set_id = :setId")
+    suspend fun countByUserAndSet(userId: String, setId: UUID): Long
+
     @Query("""
         update submissions 
         set user_id = :userId 
