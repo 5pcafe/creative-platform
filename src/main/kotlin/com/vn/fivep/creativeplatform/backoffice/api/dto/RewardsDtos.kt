@@ -10,12 +10,18 @@ import java.util.UUID
 data class BackofficeGiftConditionDto(
     @Schema(description = "Applicable service identifiers", example = "[\"STUDIO\", \"AI_WRITER\"]")
     val serviceIds: List<String> = emptyList(),
+    val partners: List<BackofficeGiftConditionPartnerDto> = emptyList(),
     @Schema(description = "Reference id mapping to partner catalog", example = "SKU-12345")
     val refId: String?,
     @Schema(description = "Human readable reference label", example = "Welcome Pack EN")
     val refName: String? = null,
     @Schema(description = "Optional note or remark for applying the gift", example = "Only valid for new users")
     val note: String? = null
+)
+
+data class BackofficeGiftConditionPartnerDto(
+    val partnerId: UUID,
+    val storeIds: List<UUID> = emptyList()
 )
 
 data class GiftTypeRequest(

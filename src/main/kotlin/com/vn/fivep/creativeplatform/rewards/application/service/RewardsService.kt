@@ -2,6 +2,7 @@ package com.vn.fivep.creativeplatform.rewards.application.service
 
 import com.vn.fivep.creativeplatform.rewards.domain.event.GiftActivated
 import com.vn.fivep.creativeplatform.rewards.domain.event.GiftExpired
+import com.vn.fivep.creativeplatform.rewards.domain.event.GiftIssued
 import com.vn.fivep.creativeplatform.rewards.domain.event.GiftRedeemed
 import com.vn.fivep.creativeplatform.rewards.domain.event.GiftRevoked
 import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
@@ -138,6 +139,69 @@ class RewardsService(
         issuedGiftRepository.findByUser(userId, state).toList()
 
     @Transactional
+    suspend fun issueManualGift(
+        campaignId: UUID,
+        userId: String,
+        partnerId: UUID?,
+        storeId: UUID?,
+        staffId: UUID?,
+        billId: UUID?,
+        billAmount: Long?
+    ): IssuedGift {
+        val now = Instant.now()
+        val campaign = campaignRepository.findById(campaignId) ?: error("Campaign not found")
+        require(campaign.canIssueMore()) { "Campaign out of stock" }
+        require(campaign.isActive(now)) { "Campaign is not active" }
+
+        val giftType = giftTypeRepository.findById(campaign.giftTypeId)
+            ?: error("Gift type for campaign not found")
+
+        val issuedGift = IssuedGift(
+            userId = userId,
+            campaignId = campaign.id ?: campaignId,
+            giftTypeId = campaign.giftTypeId,
+            code = generateGiftCode(giftType.code),
+            giftName = giftType.name,
+            giftDescription = giftType.description,
+            giftRefId = giftType.condition.refId,
+            giftRefName = giftType.condition.refName,
+            imageUrl = giftType.image,
+            state = IssuedGiftState.ISSUED,
+            issuedAt = now,
+            activatedAt = null,
+            redeemedAt = null,
+            expiresAt = campaign.endAt,
+            partnerId = partnerId,
+            storeId = storeId,
+            staffId = staffId,
+            billId = billId,
+            billAmount = billAmount,
+            conditionSnapshot = giftType.condition
+        )
+
+        val saved = issuedGiftRepository.save(issuedGift)
+        campaignRepository.save(campaign.incrementClaimed())
+
+        publisher.publishEvent(
+            GiftIssued(
+                issuedGiftId = saved.id ?: error("Issued gift missing id"),
+                userId = userId,
+                campaignId = campaignId,
+                giftTypeId = campaign.giftTypeId,
+                partnerId = partnerId,
+                storeId = storeId,
+                staffId = staffId,
+                billId = billId,
+                billAmount = billAmount,
+                state = saved.state,
+                occurredAt = now,
+                correlationId = null
+            )
+        )
+        return saved
+    }
+
+    @Transactional
     suspend fun activateGift(issuedGiftId: UUID): IssuedGift {
         val issuedGift = issuedGiftRepository.findById(issuedGiftId) ?: error("Issued gift not found")
         require(issuedGift.state == IssuedGiftState.ISSUED) { "Gift must be in ISSUED state to activate" }
@@ -162,7 +226,7 @@ class RewardsService(
         val issuedGift = issuedGiftRepository.findById(command.issuedGiftId)
             ?: error("Issued gift not found")
 //        require(issuedGift.state == IssuedGiftState.ACTIVATED) { "Gift must be activated before redemption" }
-        return redeemIssuedGift(issuedGift, command.storeId, command.amount)
+        return redeemIssuedGift(issuedGift, command.storeId, command.amount, command.partnerId, command.staffId)
     }
 
     @Transactional
@@ -170,14 +234,25 @@ class RewardsService(
         val issuedGift = issuedGiftRepository.findByCode(command.code)
             ?: error("Issued gift not found")
 //        require(issuedGift.state == IssuedGiftState.ACTIVATED) { "Gift must be activated before redemption" }
-        return redeemIssuedGift(issuedGift, command.storeId, command.amount)
+        return redeemIssuedGift(issuedGift, command.storeId, command.amount, command.partnerId, command.staffId)
     }
 
     private suspend fun redeemIssuedGift(
         issuedGift: IssuedGift,
         storeId: UUID?,
-        amount: BigDecimal?
+        amount: BigDecimal?,
+        partnerId: UUID?,
+        staffId: UUID?
     ): Pair<IssuedGift, Redemption> {
+        val expectedPartner = issuedGift.partnerId
+        if (expectedPartner != null) {
+            require(storeId != null) { "Store is required for partner redemptions" }
+            if (issuedGift.storeId != null) {
+                require(issuedGift.storeId == storeId) { "Store mismatch for redemption" }
+            }
+            partnerId?.let { require(it == expectedPartner) { "Partner does not match issued gift" } }
+        }
+
         val now = Instant.now()
         val redeemed = issuedGift.withState(
             newState = IssuedGiftState.REDEEMED,
@@ -189,6 +264,8 @@ class RewardsService(
         val redemption = Redemption(
             issuedGiftId = issuedGiftIdValue,
             storeId = storeId,
+            partnerId = expectedPartner ?: partnerId,
+            staffId = staffId,
             amount = amount,
             createdAt = now
         )
@@ -199,6 +276,8 @@ class RewardsService(
                 issuedGiftId = issuedGiftIdValue,
                 userId = savedGift.userId,
                 storeId = storeId,
+                partnerId = redemption.partnerId,
+                staffId = staffId,
                 amount = amount,
                 occurredAt = now
             )
@@ -218,6 +297,7 @@ class RewardsService(
             GiftRevoked(
                 issuedGiftId = saved.id ?: issuedGiftId,
                 userId = saved.userId,
+                partnerId = saved.partnerId,
                 reason = reason,
                 occurredAt = Instant.now(),
                 correlationId = correlationId
@@ -260,5 +340,12 @@ class RewardsService(
             require(stock >= 0) { "Total stock cannot be negative" }
             require(campaign.totalClaimed <= stock) { "Claimed count cannot exceed stock" }
         }
+    }
+
+    private fun generateGiftCode(prefix: String): String {
+        val sanitized = prefix.replace("[^A-Z0-9]".toRegex(), "").uppercase()
+        val head = if (sanitized.isBlank()) "GIFT" else sanitized.take(6)
+        val suffix = UUID.randomUUID().toString().replace("-", "").take(6).uppercase()
+        return "$head$suffix"
     }
 }

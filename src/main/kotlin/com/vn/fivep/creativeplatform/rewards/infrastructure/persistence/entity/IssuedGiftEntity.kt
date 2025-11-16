@@ -43,6 +43,12 @@ data class IssuedGiftEntity(
     val partnerId: UUID?,
     @Column("store_id")
     val storeId: UUID?,
+    @Column("staff_id")
+    val staffId: UUID?,
+    @Column("bill_id")
+    val billId: UUID?,
+    @Column("bill_amount")
+    val billAmount: Long?,
     @Column("condition_json")
     val conditionJson: String?,
     override val id: UUID? = null,

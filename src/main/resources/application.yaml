@@ -87,8 +87,17 @@ logging:
 #    org.springframework.r2dbc: DEBUG
 #    io.r2dbc.postgresql: DEBUG
 #    org.springframework.data.relational: DEBUG
+identify:
+  security:
+    jwt:
+      access-token-ttl-seconds: 86400
+      secret: d38c2c60691dcba53135ea894d9f650f
+      issuer: 5p
 
-
+client:
+  user:
+    host: ${USER_HOST}
+    path: ${USER_PATH}
 
 
 

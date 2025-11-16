@@ -31,17 +31,26 @@ data class CampaignCommand(
 
 data class IssueByPointsCommand(
     val userId: String,
-    val campaignId: UUID
+    val campaignId: UUID,
+    val partnerId: UUID? = null,
+    val storeId: UUID? = null,
+    val staffId: UUID? = null,
+    val billId: UUID? = null,
+    val billAmount: Long? = null
 )
 
 data class RedeemGiftCommand(
     val issuedGiftId: UUID,
     val storeId: UUID?,
-    val amount: BigDecimal?
+    val amount: BigDecimal?,
+    val partnerId: UUID? = null,
+    val staffId: UUID? = null
 )
 
 data class RedeemGiftByCodeCommand(
     val code: String,
     val storeId: UUID?,
-    val amount: BigDecimal?
+    val amount: BigDecimal?,
+    val partnerId: UUID? = null,
+    val staffId: UUID? = null
 )

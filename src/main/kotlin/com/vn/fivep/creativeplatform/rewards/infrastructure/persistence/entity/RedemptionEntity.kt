@@ -16,6 +16,10 @@ data class RedemptionEntity(
     val issuedGiftId: UUID,
     @Column("store_id")
     val storeId: UUID?,
+    @Column("partner_id")
+    val partnerId: UUID?,
+    @Column("staff_id")
+    val staffId: UUID?,
     @Column("amount")
     val amount: BigDecimal?,
     override val id: UUID? = null,

@@ -1,0 +1,254 @@
+package com.vn.fivep.creativeplatform.partner.api.rest
+
+import com.vn.fivep.creativeplatform.partner.api.dto.BillEarnRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.IssueGiftRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerProfileResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStoreRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStoreResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PointPolicyRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.PointPolicyResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.toDomainCampaign
+import com.vn.fivep.creativeplatform.partner.api.dto.toDomainGift
+import com.vn.fivep.creativeplatform.partner.application.security.PartnerPermissionService
+import com.vn.fivep.creativeplatform.partner.application.security.PartnerPrincipal
+import com.vn.fivep.creativeplatform.partner.application.service.BillIngestionCommand
+import com.vn.fivep.creativeplatform.partner.application.service.CampaignDraftCommand
+import com.vn.fivep.creativeplatform.partner.application.service.CreateStaffCommand
+import com.vn.fivep.creativeplatform.partner.application.service.IssueGiftCommand
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerCampaignService
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerGiftIssueService
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerPointPolicyService
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerPointsService
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerStaffService
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerStoreService
+import com.vn.fivep.creativeplatform.partner.application.service.PointPolicyCommand
+import com.vn.fivep.creativeplatform.partner.application.service.UpsertStoreCommand
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStore
+import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerStoreSearchCriteria
+import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
+import com.vn.fivep.creativeplatform.shared.application.security.PlatformSecurity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
+
+@RestController
+@RequestMapping("/partner/v1")
+class PartnerPortalController(
+    private val partnerStoreService: PartnerStoreService,
+    private val partnerStaffService: PartnerStaffService,
+    private val partnerPointsService: PartnerPointsService,
+    private val partnerCampaignService: PartnerCampaignService,
+    private val partnerGiftIssueService: PartnerGiftIssueService,
+    private val partnerPointPolicyService: PartnerPointPolicyService,
+    private val partnerPermissionService: PartnerPermissionService
+) {
+
+    @GetMapping("/profile")
+    suspend fun profile(): PartnerProfileResponse {
+        val principal = currentPrincipal()
+        return PartnerProfileResponse(
+            partnerId = principal.partnerId,
+            staffId = principal.staffId,
+            username = principal.username,
+            role = principal.staffRole,
+            storeIds = principal.storeIds
+        )
+    }
+
+    @PostMapping("/stores")
+    suspend fun createStore(@RequestBody request: PartnerStoreRequest): PartnerStoreResponse {
+        val principal = currentPrincipal()
+        val store = partnerStoreService.createStore(
+            UpsertStoreCommand(
+                partnerId = principal.partnerId,
+                name = request.name,
+                address = request.address,
+                latitude = request.latitude,
+                longitude = request.longitude,
+                contactName = request.contactName,
+                contactPhone = request.contactPhone,
+                contactEmail = request.contactEmail,
+                openingHours = request.openingHours,
+                images = request.images
+            ),
+            principal
+        )
+        return store.toResponse()
+    }
+
+    @GetMapping("/stores")
+    suspend fun listStores(): List<PartnerStoreResponse> {
+        val principal = currentPrincipal()
+        return partnerStoreService.search(
+            PartnerStoreSearchCriteria(
+                partnerId = principal.partnerId,
+                size = 100
+            )
+        ).items.map { it.toResponse() }
+    }
+
+    @PostMapping("/staff")
+    suspend fun createStaff(@RequestBody request: PartnerStaffRequest): PartnerStaffResponse {
+        val principal = currentPrincipal()
+        val staff = partnerStaffService.createStaff(
+            CreateStaffCommand(
+                partnerId = principal.partnerId,
+                username = request.username,
+                rawPassword = request.password,
+                role = request.role,
+                storeIds = request.storeIds,
+                capabilities = emptySet()
+            ),
+            principal
+        )
+        return PartnerStaffResponse(staff.id, staff.username, staff.role, staff.storeIds)
+    }
+
+    @GetMapping("/staff")
+    suspend fun listStaff(): List<PartnerStaffResponse> {
+        val principal = currentPrincipal()
+        return partnerStaffService.listByPartner(principal.partnerId).map {
+            PartnerStaffResponse(it.id, it.username, it.role, it.storeIds)
+        }
+    }
+
+    @PostMapping("/policies")
+    suspend fun createPolicy(@RequestBody request: PointPolicyRequest): PointPolicyResponse {
+        val principal = currentPrincipal()
+        val policy = partnerPointPolicyService.upsert(
+            PointPolicyCommand(
+                partnerId = principal.partnerId,
+                storeId = request.storeId,
+                minBillAmount = request.minBillAmount,
+                stepAmount = request.stepAmount,
+                pointPerStep = request.pointPerStep,
+                multiplier = request.multiplier,
+                maxPointsPerBill = request.maxPointsPerBill
+            )
+        )
+        return PointPolicyResponse(
+            policy.id,
+            policy.storeId,
+            policy.minBillAmount,
+            policy.stepAmount,
+            policy.pointPerStep,
+            policy.multiplier,
+            policy.maxPointsPerBill
+        )
+    }
+
+    @GetMapping("/policies")
+    suspend fun listPolicies(): List<PointPolicyResponse> {
+        val principal = currentPrincipal()
+        return partnerPointPolicyService.list(principal.partnerId).map {
+            PointPolicyResponse(
+                it.id,
+                it.storeId,
+                it.minBillAmount,
+                it.stepAmount,
+                it.pointPerStep,
+                it.multiplier,
+                it.maxPointsPerBill
+            )
+        }
+    }
+
+    @PostMapping("/campaign-drafts")
+    suspend fun createDraft(@RequestBody request: CampaignDraftRequest): CampaignDraftResponse {
+        val principal = currentPrincipal()
+        val draft = partnerCampaignService.createDraft(
+            CampaignDraftCommand(
+                partnerId = principal.partnerId,
+                storeIds = request.storeIds,
+                giftTemplate = request.gift.toDomainGift(),
+                campaignTemplate = request.campaign.toDomainCampaign(),
+                notes = request.notes
+            ),
+            principal
+        )
+        return CampaignDraftResponse(draft.id, draft.partnerId, draft.state.name, draft.storeIds)
+    }
+
+    @GetMapping("/campaign-drafts")
+    suspend fun listDrafts(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+    ): PagedResult<CampaignDraftResponse> {
+        val principal = currentPrincipal()
+        return partnerCampaignService.listDrafts(principal.partnerId, page, size)
+            .mapItems { CampaignDraftResponse(it.id, it.partnerId, it.state.name, it.storeIds) }
+    }
+
+    @PostMapping("/campaign-drafts/{draftId}/submit")
+    suspend fun submitDraft(@PathVariable draftId: UUID): CampaignDraftResponse {
+        val principal = currentPrincipal()
+        val draft = partnerCampaignService.submitDraft(draftId, principal)
+        return CampaignDraftResponse(draft.id, draft.partnerId, draft.state.name, draft.storeIds)
+    }
+
+    @PostMapping("/bills")
+    suspend fun ingestBill(@RequestBody request: BillEarnRequest) {
+        val principal = currentPrincipal()
+        require(partnerPermissionService.canGrantPoints(request.storeId, principal)) { "Not allowed" }
+        partnerPointsService.processBill(
+            BillIngestionCommand(
+                partnerId = principal.partnerId,
+                storeId = request.storeId,
+                staffId = principal.staffId,
+                billNumber = request.billNumber,
+                billDate = request.billDate,
+                amount = request.amount,
+                userId = request.userId
+            )
+        )
+    }
+
+    @PostMapping("/campaigns/{campaignId}/issue")
+    suspend fun issueGift(
+        @PathVariable campaignId: UUID,
+        @RequestBody request: IssueGiftRequest
+    ) {
+        val principal = currentPrincipal()
+        request.storeId?.let {
+            require(partnerPermissionService.canIssueGift(it, principal)) { "Not allowed" }
+        }
+        partnerGiftIssueService.issue(
+            IssueGiftCommand(
+                partnerId = principal.partnerId,
+                storeId = request.storeId,
+                staffId = principal.staffId,
+                campaignId = campaignId,
+                userId = request.userId,
+                billId = request.billId,
+                billAmount = request.billAmount,
+                issueByPoints = request.issueByPoints
+            )
+        )
+    }
+
+    private suspend fun currentPrincipal(): PartnerPrincipal =
+        PlatformSecurity.currentPrincipalAs<PartnerPrincipal>()
+
+    private fun PartnerStore.toResponse(): PartnerStoreResponse = PartnerStoreResponse(
+        id = id,
+        name = name,
+        status = status,
+        address = address,
+        latitude = latitude,
+        longitude = longitude,
+        contactName = contactName,
+        contactPhone = contactPhone,
+        contactEmail = contactEmail,
+        openingHours = openingHours,
+        images = images
+    )
+}

@@ -52,15 +52,17 @@ class IssuedGiftRepositoryImpl(
         userId: String?,
         issuedGiftId: UUID?,
         code: String?,
+        partnerId: UUID?,
+        storeId: UUID?,
         page: Int,
         size: Int
     ): PagedResult<IssuedGift> {
         val limit = size.coerceAtLeast(1)
         val offset = page.coerceAtLeast(0) * limit
-        val items = issuedGiftR2dbcRepository.search(userId, issuedGiftId, code, limit, offset)
+        val items = issuedGiftR2dbcRepository.search(userId, issuedGiftId, code, partnerId, storeId, limit, offset)
             .map(IssuedGiftMapper::toDomain)
             .toList()
-        val total = issuedGiftR2dbcRepository.countSearch(userId, issuedGiftId, code)
+        val total = issuedGiftR2dbcRepository.countSearch(userId, issuedGiftId, code, partnerId, storeId)
         return PagedResult(
             items = items,
             total = total,

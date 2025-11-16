@@ -1,6 +1,7 @@
 package com.vn.fivep.creativeplatform.backoffice.api.mapper
 
 import com.vn.fivep.creativeplatform.backoffice.api.dto.BackofficeGiftConditionDto
+import com.vn.fivep.creativeplatform.backoffice.api.dto.BackofficeGiftConditionPartnerDto
 import com.vn.fivep.creativeplatform.backoffice.api.dto.CampaignRequest
 import com.vn.fivep.creativeplatform.backoffice.api.dto.CampaignResponse
 import com.vn.fivep.creativeplatform.backoffice.api.dto.GiftTypeRequest
@@ -9,11 +10,13 @@ import com.vn.fivep.creativeplatform.rewards.application.service.CampaignCommand
 import com.vn.fivep.creativeplatform.rewards.application.service.GiftTypeCommand
 import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftConditionPartnerScope
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftType
 
 fun BackofficeGiftConditionDto.toDomain(): GiftCondition =
     GiftCondition(
         serviceIds = serviceIds,
+        partners = partners.map { it.toDomain() },
         refId = refId,
         refName = refName,
         note = note
@@ -22,9 +25,22 @@ fun BackofficeGiftConditionDto.toDomain(): GiftCondition =
 fun GiftCondition.toDto(): BackofficeGiftConditionDto =
     BackofficeGiftConditionDto(
         serviceIds = serviceIds,
+        partners = partners.map { it.toDto() },
         refId = refId,
         refName = refName,
         note = note
+    )
+
+private fun BackofficeGiftConditionPartnerDto.toDomain(): GiftConditionPartnerScope =
+    GiftConditionPartnerScope(
+        partnerId = partnerId,
+        storeIds = storeIds
+    )
+
+private fun GiftConditionPartnerScope.toDto(): BackofficeGiftConditionPartnerDto =
+    BackofficeGiftConditionPartnerDto(
+        partnerId = partnerId,
+        storeIds = storeIds
     )
 
 fun GiftTypeRequest.toCommand(): GiftTypeCommand =

@@ -41,10 +41,12 @@ class IssuedGiftBackofficeController(
         @RequestParam(required = false) userId: String?,
         @RequestParam(name = "giftId", required = false) issuedGiftId: UUID?,
         @RequestParam(required = false) code: String?,
+        @RequestParam(required = false) partnerId: UUID?,
+        @RequestParam(required = false) storeId: UUID?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int
     ): PagedResult<IssuedGiftBackofficeResponse> =
-        issuedGiftBackofficeService.list(userId, issuedGiftId, code, page, size)
+        issuedGiftBackofficeService.list(userId, issuedGiftId, code, partnerId, storeId, page, size)
 
     @Operation(
         summary = "Redeem an issued gift by code",

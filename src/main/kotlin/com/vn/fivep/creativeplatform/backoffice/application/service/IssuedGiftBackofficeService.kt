@@ -21,10 +21,12 @@ class IssuedGiftBackofficeService(
         userId: String?,
         issuedGiftId: UUID?,
         code: String?,
+        partnerId: UUID?,
+        storeId: UUID?,
         page: Int,
         size: Int
     ): PagedResult<IssuedGiftBackofficeResponse> =
-        issuedGiftRepository.search(userId, issuedGiftId, code, page, size)
+        issuedGiftRepository.search(userId, issuedGiftId, code, partnerId, storeId, page, size)
             .mapItems { it.toBackofficeResponse() }
 
     suspend fun redeemByCode(request: RedeemIssuedGiftByCodeRequest): RedeemIssuedGiftByCodeResponse {

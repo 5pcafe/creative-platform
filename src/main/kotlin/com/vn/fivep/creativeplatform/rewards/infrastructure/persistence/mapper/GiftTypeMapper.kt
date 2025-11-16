@@ -25,7 +25,7 @@ object GiftTypeMapper {
 
     fun toDomain(entity: GiftTypeEntity): GiftType {
         val condition = if (entity.conditionJson.isBlank()) {
-            GiftCondition(emptyList())
+            GiftCondition()
         } else {
             mapper.readValue<GiftCondition>(entity.conditionJson)
         }

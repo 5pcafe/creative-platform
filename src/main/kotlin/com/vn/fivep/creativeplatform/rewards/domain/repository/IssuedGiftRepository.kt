@@ -18,6 +18,8 @@ interface IssuedGiftRepository {
         userId: String?,
         issuedGiftId: UUID?,
         code: String?,
+        partnerId: UUID?,
+        storeId: UUID?,
         page: Int,
         size: Int
     ): PagedResult<IssuedGift>

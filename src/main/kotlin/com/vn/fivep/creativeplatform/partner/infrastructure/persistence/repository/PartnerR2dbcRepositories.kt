@@ -1,0 +1,224 @@
+package com.vn.fivep.creativeplatform.partner.infrastructure.persistence.repository
+
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBillReceiptEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCampaignDraftEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCampaignSyncEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCapabilityEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerIssueRequestEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerPointPolicyEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerPointTransactionEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerStaffEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerStoreEntity
+import kotlinx.coroutines.flow.Flow
+import org.springframework.data.r2dbc.repository.Query
+import org.springframework.data.repository.kotlin.CoroutineCrudRepository
+import java.time.Instant
+import java.util.UUID
+
+interface PartnerR2dbcRepository : CoroutineCrudRepository<PartnerEntity, UUID> {
+
+    @Query(
+        """
+        select * from partners
+        where (:name is null or lower(name) like lower(concat('%', :name, '%')))
+          and (:status is null or status = :status)
+        order by created_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun search(name: String?, status: String?, limit: Int, offset: Int): Flow<PartnerEntity>
+
+    @Query(
+        """
+        select count(*) from partners
+        where (:name is null or lower(name) like lower(concat('%', :name, '%')))
+          and (:status is null or status = :status)
+        """
+    )
+    suspend fun countSearch(name: String?, status: String?): Long
+}
+
+interface PartnerStoreR2dbcRepository : CoroutineCrudRepository<PartnerStoreEntity, UUID> {
+
+    @Query("select * from partner_stores where partner_id = :partnerId")
+    suspend fun findByPartnerId(partnerId: UUID): List<PartnerStoreEntity>
+
+    @Query(
+        """
+        select * from partner_stores
+        where partner_id = :partnerId
+          and (:status is null or status = :status)
+        order by created_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun search(partnerId: UUID, status: String?, limit: Int, offset: Int): Flow<PartnerStoreEntity>
+
+    @Query(
+        """
+        select count(*) from partner_stores
+        where partner_id = :partnerId
+          and (:status is null or status = :status)
+        """
+    )
+    suspend fun countSearch(partnerId: UUID, status: String?): Long
+}
+
+interface PartnerStaffR2dbcRepository : CoroutineCrudRepository<PartnerStaffEntity, UUID> {
+
+    @Query("select * from partner_staff where partner_id = :partnerId")
+    suspend fun findByPartnerId(partnerId: UUID): List<PartnerStaffEntity>
+
+    @Query("select * from partner_staff where username = :username limit 1")
+    suspend fun findByUsername(username: String): PartnerStaffEntity?
+}
+
+interface PartnerCapabilityR2dbcRepository : CoroutineCrudRepository<PartnerCapabilityEntity, UUID> {
+
+    @Query("select * from partner_capabilities where partner_id = :partnerId")
+    suspend fun findForPartner(partnerId: UUID): List<PartnerCapabilityEntity>
+
+    @Query("select * from partner_capabilities where partner_id = :partnerId and store_id = :storeId")
+    suspend fun findForStore(partnerId: UUID, storeId: UUID): List<PartnerCapabilityEntity>
+}
+
+interface PartnerPointPolicyR2dbcRepository : CoroutineCrudRepository<PartnerPointPolicyEntity, UUID> {
+
+    @Query(
+        """
+        select *
+        from partner_point_policies
+        where partner_id = :partnerId
+        and (store_id = :storeId or store_id is null)
+        and status = 'ACTIVE'
+        order by store_id desc nulls last, updated_at desc
+        limit 1;
+        """
+    )
+    suspend fun findActivePolicy(partnerId: UUID, storeId: UUID?): PartnerPointPolicyEntity?
+
+    @Query("select * from partner_point_policies where partner_id = :partnerId")
+    suspend fun findByPartner(partnerId: UUID): List<PartnerPointPolicyEntity>
+}
+
+interface PartnerPointTransactionR2dbcRepository : CoroutineCrudRepository<PartnerPointTransactionEntity, UUID> {
+
+    @Query(
+        """
+        select * from partner_point_transactions
+        where (:partnerId is null or partner_id = :partnerId)
+          and (:storeId is null or store_id = :storeId)
+          and (:state is null or state = :state)
+        order by created_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun search(
+        partnerId: UUID?,
+        storeId: UUID?,
+        state: String?,
+        limit: Int,
+        offset: Int
+    ): Flow<PartnerPointTransactionEntity>
+
+    @Query(
+        """
+        select count(*) from partner_point_transactions
+        where (:partnerId is null or partner_id = :partnerId)
+          and (:storeId is null or store_id = :storeId)
+          and (:state is null or state = :state)
+        """
+    )
+    suspend fun countSearch(partnerId: UUID?, storeId: UUID?, state: String?): Long
+
+    @Query(
+        """
+        select * from partner_point_transactions
+        where state = 'PENDING'
+          and created_at <= :timestamp
+        order by created_at asc
+        """
+    )
+    fun findPendingBefore(timestamp: Instant): Flow<PartnerPointTransactionEntity>
+}
+
+interface PartnerBillReceiptR2dbcRepository : CoroutineCrudRepository<PartnerBillReceiptEntity, UUID> {
+
+    @Query(
+        """
+        select * from partner_bill_receipts
+        where partner_id = :partnerId
+          and store_id = :storeId
+          and bill_number = :billNumber
+        limit 1
+        """
+    )
+    suspend fun findByBillNumber(partnerId: UUID, storeId: UUID, billNumber: String): PartnerBillReceiptEntity?
+
+    @Query("select * from partner_bill_receipts where state = :state")
+    fun findByState(state: String): Flow<PartnerBillReceiptEntity>
+}
+
+interface PartnerCampaignDraftR2dbcRepository : CoroutineCrudRepository<PartnerCampaignDraftEntity, UUID> {
+
+    @Query(
+        """
+        select * from partner_campaign_drafts
+        where (:partnerId is null or partner_id = :partnerId)
+          and (:state is null or state = :state)
+        order by created_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun search(partnerId: UUID?, state: String?, limit: Int, offset: Int): Flow<PartnerCampaignDraftEntity>
+
+    @Query(
+        """
+        select count(*) from partner_campaign_drafts
+        where (:partnerId is null or partner_id = :partnerId)
+          and (:state is null or state = :state)
+        """
+    )
+    suspend fun countSearch(partnerId: UUID?, state: String?): Long
+}
+
+interface PartnerCampaignSyncR2dbcRepository : CoroutineCrudRepository<PartnerCampaignSyncEntity, UUID> {
+
+    @Query("select * from partner_campaign_sync where draft_id = :draftId limit 1")
+    suspend fun findByDraftId(draftId: UUID): PartnerCampaignSyncEntity?
+
+    @Query("select * from partner_campaign_sync where status = 'SYNC_FAILED'")
+    fun findFailed(): Flow<PartnerCampaignSyncEntity>
+}
+
+interface PartnerIssueRequestR2dbcRepository : CoroutineCrudRepository<PartnerIssueRequestEntity, UUID> {
+
+    @Query(
+        """
+        select * from partner_issue_requests
+        where (:partnerId is null or partner_id = :partnerId)
+          and (:storeId is null or store_id = :storeId)
+          and (:state is null or state = :state)
+        order by created_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun search(
+        partnerId: UUID?,
+        storeId: UUID?,
+        state: String?,
+        limit: Int,
+        offset: Int
+    ): Flow<PartnerIssueRequestEntity>
+
+    @Query(
+        """
+        select count(*) from partner_issue_requests
+        where (:partnerId is null or partner_id = :partnerId)
+          and (:storeId is null or store_id = :storeId)
+          and (:state is null or state = :state)
+        """
+    )
+    suspend fun countSearch(partnerId: UUID?, storeId: UUID?, state: String?): Long
+}
