@@ -2,6 +2,7 @@ package com.vn.fivep.creativeplatform.shared.application.service
 
 import com.vn.fivep.creativeplatform.shared.application.model.PlatFormUserQuery
 import com.vn.fivep.creativeplatform.shared.application.model.PlatformUser
+import com.vn.fivep.creativeplatform.shared.application.model.UserCounter
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
@@ -40,6 +41,12 @@ class PlatformUserService(
         webClient.post()
             .uri("/create")
             .bodyValue(user)
+            .retrieve()
+            .awaitBody()
+
+    suspend fun countUser(): UserCounter =
+        webClient.get()
+            .uri("/count")
             .retrieve()
             .awaitBody()
 }

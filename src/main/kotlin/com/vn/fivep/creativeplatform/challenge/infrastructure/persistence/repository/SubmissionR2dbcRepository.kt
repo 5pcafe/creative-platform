@@ -4,6 +4,7 @@ import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.entity
 import kotlinx.coroutines.flow.Flow
 import org.springframework.data.r2dbc.repository.Query
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
+import java.time.Instant
 import java.util.UUID
 
 interface SubmissionR2dbcRepository : CoroutineCrudRepository<SubmissionEntity, UUID> {
@@ -43,6 +44,30 @@ interface SubmissionR2dbcRepository : CoroutineCrudRepository<SubmissionEntity, 
 
     @Query("select count(*) from submissions where question_set_id = :setId")
     suspend fun countBySet(setId: UUID): Long
+
+    @Query("select count(*) from submissions where state = :state")
+    suspend fun countByState(state: String): Long
+
+    @Query(
+        """
+        select count(*) 
+        from submissions 
+        where state = :state 
+          and evaluated_at >= :since
+        """
+    )
+    suspend fun countByStateSince(state: String, since: Instant): Long
+
+    @Query(
+        """
+        select * 
+        from submissions 
+        where state = :state 
+        order by evaluated_at desc nulls last, created_at desc 
+        limit :limit
+        """
+    )
+    fun findLatestByState(state: String, limit: Int): Flow<SubmissionEntity>
 
     @Query("select count(*) from submissions where user_id = :userId and question_set_id = :setId")
     suspend fun countByUserAndSet(userId: String, setId: UUID): Long

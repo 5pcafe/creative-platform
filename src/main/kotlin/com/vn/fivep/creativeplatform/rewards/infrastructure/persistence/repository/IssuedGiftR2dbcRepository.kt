@@ -21,6 +21,9 @@ interface IssuedGiftR2dbcRepository : CoroutineCrudRepository<IssuedGiftEntity, 
     @Query("select count(*) from issued_gifts where user_id = :userId and campaign_id = :campaignId")
     suspend fun countIssued(userId: String, campaignId: UUID): Long
 
+    @Query("select count(*) from issued_gifts")
+    suspend fun countAll(): Long
+
     @Query(
         """
         select * from issued_gifts 

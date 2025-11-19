@@ -1,12 +1,11 @@
 package com.vn.fivep.creativeplatform.backoffice.api.rest
 
 import com.vn.fivep.creativeplatform.backoffice.api.dto.SubmissionListItemResponse
+import com.vn.fivep.creativeplatform.backoffice.api.mapper.toBackofficeListItem
 import com.vn.fivep.creativeplatform.challenge.api.dto.AttemptWithQuestionsResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toAttemptWithQuestionsResponse
 import com.vn.fivep.creativeplatform.challenge.application.service.QuestionSetService
 import com.vn.fivep.creativeplatform.challenge.application.service.SubmissionService
-import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSet
-import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -66,13 +65,4 @@ class SubmissionBackofficeController(
         return ResponseEntity.ok(submission.toAttemptWithQuestionsResponse(questionSet))
     }
 
-    private fun Submission.toBackofficeListItem(set: QuestionSet): SubmissionListItemResponse =
-        SubmissionListItemResponse(
-            id = id ?: error("Submission id missing"),
-            userId = userId,
-            questionSetId = questionSetId,
-            questionSetTitle = set.title,
-            score = score,
-            submittedAt = submittedAt
-        )
 }

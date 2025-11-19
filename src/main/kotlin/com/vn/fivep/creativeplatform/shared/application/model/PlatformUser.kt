@@ -15,3 +15,8 @@ data class PlatFormUserQuery(
     val userId: String = "",
     val email: String = ""
 )
+
+data class UserCounter(
+    val totalUser: Long,
+    val todayNewUser: Long,
+)

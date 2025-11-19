@@ -44,6 +44,9 @@ class IssuedGiftRepositoryImpl(
     override suspend fun countIssued(userId: String, campaignId: UUID): Long =
         issuedGiftR2dbcRepository.countIssued(userId, campaignId)
 
+    override suspend fun countAll(): Long =
+        issuedGiftR2dbcRepository.countAll()
+
     override fun findExpiringBefore(now: Instant): Flow<IssuedGift> =
         issuedGiftR2dbcRepository.findExpiringBefore(now)
             .map(IssuedGiftMapper::toDomain)

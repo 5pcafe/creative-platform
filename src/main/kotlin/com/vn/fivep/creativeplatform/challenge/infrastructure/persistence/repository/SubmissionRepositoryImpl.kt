@@ -1,6 +1,7 @@
 package com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.repository
 
 import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
+import com.vn.fivep.creativeplatform.challenge.domain.model.SubmissionState
 import com.vn.fivep.creativeplatform.challenge.domain.repository.SubmissionRepository
 import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.mapper.SubmissionMapper
 import kotlinx.coroutines.flow.Flow
@@ -73,6 +74,17 @@ class SubmissionRepositoryImpl(
 
     override suspend fun countByUserAndQuestionSet(userId: String, setId: UUID): Long =
         submissionR2dbcRepository.countByUserAndSet(userId, setId)
+
+    override suspend fun countByState(state: SubmissionState): Long =
+        submissionR2dbcRepository.countByState(state.name)
+
+    override suspend fun countByStateSince(state: SubmissionState, since: Instant): Long =
+        submissionR2dbcRepository.countByStateSince(state.name, since)
+
+    override suspend fun findLatestByState(state: SubmissionState, limit: Int): List<Submission> =
+        submissionR2dbcRepository.findLatestByState(state.name, limit)
+            .map(SubmissionMapper::toDomain)
+            .toList()
 
     @Transactional
     override suspend fun bindUser(id: UUID, userId: String): Submission? =

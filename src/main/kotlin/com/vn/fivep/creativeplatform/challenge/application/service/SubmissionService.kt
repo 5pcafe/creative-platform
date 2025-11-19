@@ -5,6 +5,7 @@ import com.vn.fivep.creativeplatform.challenge.domain.event.SubmissionSubmitted
 import com.vn.fivep.creativeplatform.challenge.domain.model.Answer
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSetStatus
 import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
+import com.vn.fivep.creativeplatform.challenge.domain.model.SubmissionState
 import com.vn.fivep.creativeplatform.challenge.domain.repository.QuestionSetRepository
 import com.vn.fivep.creativeplatform.challenge.domain.repository.SubmissionRepository
 import com.vn.fivep.creativeplatform.challenge.domain.service.AnswerValidationService
@@ -143,4 +144,13 @@ class SubmissionService(
             size = size
         )
     }
+
+    suspend fun countByState(state: SubmissionState): Long =
+        submissionRepository.countByState(state)
+
+    suspend fun countByStateSince(state: SubmissionState, since: Instant): Long =
+        submissionRepository.countByStateSince(state, since)
+
+    suspend fun findLatestByState(state: SubmissionState, limit: Int): List<Submission> =
+        submissionRepository.findLatestByState(state, limit)
 }
