@@ -35,11 +35,8 @@ class QuestionSetBackofficeService(
         return saved.toResponse()
     }
 
-    suspend fun update(id: UUID, payload: QuestionSetUpsertRequest, banner: FilePart?): QuestionSetResponse {
+    suspend fun update(id: UUID, payload: QuestionSetUpsertRequest): QuestionSetResponse {
         val current = qsService.get(id) ?: error("QuestionSet not found")
-        val bannerUrl = banner?.let {
-            storage.uploadPart(it, folder = "question-sets/banners", publicRead = true).toString()
-        } ?: payload.banner ?: current.banner
 
         val updated = qsService.update(
             id,
@@ -51,7 +48,7 @@ class QuestionSetBackofficeService(
                 group = payload.group,
                 questions = payload.questions,
                 priority = payload.priority,
-                banner = bannerUrl,
+                banner = payload.banner,
                 hideOnChallenge = payload.hideOnChallenge
             )
         )

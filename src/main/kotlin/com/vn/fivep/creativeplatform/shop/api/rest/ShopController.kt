@@ -34,12 +34,12 @@ class ShopController(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int
     ): PagedResult<ShopBlockWithItemsResponse> {
-        val paged = shopQueryService.getBlocks(page, size)
+        val paged = shopQueryService.getBlocks(page, size, previewSize = 50)
         return PagedResult(
             items = paged.items.map { it.toResponse() },
             total = paged.total,
             page = paged.page,
-            size = paged.size
+            size = paged.size,
         )
     }
 

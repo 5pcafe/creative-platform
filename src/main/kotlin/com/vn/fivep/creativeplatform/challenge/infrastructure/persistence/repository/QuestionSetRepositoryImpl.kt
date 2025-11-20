@@ -22,10 +22,34 @@ open class QuestionSetRepositoryImpl(
     override suspend fun save(set: QuestionSet): QuestionSet {
         val savedSet = setRepo.save(QuestionSetMapper.toEntitySet(set))
 
-        val setId = savedSet.id ?: UUID.randomUUID()
-        questionRepo.deleteBySetId(setId)
+        val setId = savedSet.id ?: set.id ?: error("Question set ID missing after save")
+
+        val existingQuestions = questionRepo.findBySetId(setId).toList()
+        val existingById = existingQuestions
+            .mapNotNull { entity -> entity.id?.let { it to entity } }
+            .toMap()
+
+        val persistedIds = mutableSetOf<UUID>()
+
         val qEntities = QuestionSetMapper.toEntityQuestions(setId, set.questions)
-        qEntities.forEach { questionRepo.save(it) }
+        qEntities.forEach { entity ->
+            val targetId = entity.id
+            val savedQuestion = if (targetId != null && existingById.containsKey(targetId)) {
+                val existing = existingById.getValue(targetId)
+                questionRepo.save(
+                    entity.copy(
+                        createdAt = existing.createdAt,
+                        updatedAt = existing.updatedAt
+                    )
+                )
+            } else {
+                questionRepo.save(entity.copy(id = null))
+            }
+            savedQuestion.id?.let { persistedIds.add(it) }
+        }
+
+        val toDelete = existingById.keys - persistedIds
+        toDelete.forEach { questionRepo.deleteById(it) }
 
         val loadedQuestions = questionRepo.findBySetId(setId).toList()
         return QuestionSetMapper.toDomain(savedSet.copy(id = setId), loadedQuestions)
