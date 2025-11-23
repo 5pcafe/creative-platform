@@ -1,7 +1,9 @@
 package com.vn.fivep.creativeplatform.partner.api.dto
 
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignDraft
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignTemplate
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerGiftTemplate
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransaction
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaffRole
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStatus
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStoreStatus
@@ -137,13 +139,51 @@ data class CampaignDraftResponse(
     val id: UUID?,
     val partnerId: UUID,
     val state: String,
-    val storeIds: Set<UUID>
+    val storeIds: Set<UUID>,
+    val startAt: Instant?,
+    val endAt: Instant?,
+    val giftName: String
 )
 
-data class CampaignApprovalRequest(
+data class CampaignDraftDetailResponse(
+    val id: UUID?,
+    val partnerId: UUID,
+    val state: String,
+    val storeIds: Set<UUID>,
     val gift: GiftTemplateDto,
-    val campaign: CampaignTemplateDto
+    val campaign: CampaignTemplateDto,
+    val notes: String?,
+    val createdBy: UUID,
+    val updatedBy: UUID,
+    val createdAt: Instant?,
+    val updatedAt: Instant?
 )
+
+fun PartnerCampaignDraft.toResponse(): CampaignDraftResponse =
+    CampaignDraftResponse(
+        id = id,
+        partnerId = partnerId,
+        state = state.name,
+        storeIds = storeIds,
+        startAt = campaignTemplate.startAt,
+        endAt = campaignTemplate.endAt,
+        giftName = giftTemplate.name
+    )
+
+fun PartnerCampaignDraft.toDetailResponse(): CampaignDraftDetailResponse =
+    CampaignDraftDetailResponse(
+        id = id,
+        partnerId = partnerId,
+        state = state.name,
+        storeIds = storeIds,
+        gift = giftTemplate.toDto(),
+        campaign = campaignTemplate.toDto(),
+        notes = notes,
+        createdBy = createdBy,
+        updatedBy = updatedBy,
+        createdAt = createdAt,
+        updatedAt = updatedAt
+    )
 
 data class BillEarnRequest(
     val storeId: UUID,
@@ -179,8 +219,23 @@ data class PartnerPointTransactionResponse(
     val userId: String,
     val points: Long,
     val amount: Long,
-    val state: String
+    val state: String,
+    val createdAt: Instant?,
 )
+
+fun PartnerPointTransaction.toResponse() =
+    PartnerPointTransactionResponse(
+        id = id,
+        partnerId = partnerId,
+        storeId = storeId,
+        staffId = staffId,
+        billId = billId,
+        userId = userId,
+        points = points,
+        amount = amount,
+        state = state.name,
+        createdAt = createdAt
+    )
 
 fun GiftTemplateDto.toDomainGift(): PartnerGiftTemplate = PartnerGiftTemplate(
     name = name,
@@ -201,3 +256,25 @@ fun CampaignTemplateDto.toDomainCampaign(): PartnerCampaignTemplate = PartnerCam
     totalStock = totalStock,
     price = price
 )
+
+fun PartnerGiftTemplate.toDto(): GiftTemplateDto =
+    GiftTemplateDto(
+        name = name,
+        description = description,
+        code = code,
+        kind = kind,
+        image = image,
+        condition = condition
+    )
+
+fun PartnerCampaignTemplate.toDto(): CampaignTemplateDto =
+    CampaignTemplateDto(
+        name = name,
+        source = source,
+        startAt = startAt,
+        endAt = endAt,
+        perUserLimit = perUserLimit,
+        status = status,
+        totalStock = totalStock,
+        price = price
+    )

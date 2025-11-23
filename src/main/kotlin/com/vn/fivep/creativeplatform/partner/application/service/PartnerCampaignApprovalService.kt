@@ -23,27 +23,24 @@ class PartnerCampaignApprovalService(
     private val logger = LoggerFactory.getLogger(PartnerCampaignApprovalService::class.java)
 
     @Transactional
-    suspend fun approveDraft(
-        draftId: UUID,
-        command: PartnerCampaignApprovalCommand
-    ): PartnerCampaignSync {
+    suspend fun approveDraft(draftId: UUID): PartnerCampaignSync {
         val draft = partnerCampaignDraftRepository.findById(draftId) ?: error("Draft not found")
         require(draft.state == PartnerCampaignDraftState.SUBMITTED || draft.state == PartnerCampaignDraftState.APPROVED) {
             "Draft must be submitted before approval"
         }
 
         val giftCommand = GiftTypeCommand(
-            name = command.gift.name,
-            description = command.gift.description,
-            code = command.gift.code,
-            kind = command.gift.kind,
-            image = command.gift.image,
-            condition = command.gift.condition
+            name = draft.giftTemplate.name,
+            description = draft.giftTemplate.description,
+            code = draft.giftTemplate.code,
+            kind = draft.giftTemplate.kind,
+            image = draft.giftTemplate.image,
+            condition = draft.giftTemplate.condition
         )
 
         return try {
             val giftType = rewardsService.createGiftType(giftCommand)
-            val campaignPayload = command.campaign
+            val campaignPayload = draft.campaignTemplate
             val campaignCommand = CampaignCommand(
                 giftTypeId = giftType.id ?: error("Gift type missing id"),
                 name = campaignPayload.name,

@@ -30,11 +30,7 @@ class PartnerCampaignSyncJob(
             partnerCampaignSyncRepository.findFailed().collect { sync ->
                 val draft = partnerCampaignDraftRepository.findById(sync.draftId)
                 if (draft != null && draft.state == PartnerCampaignDraftState.SUBMITTED) {
-                    val command = PartnerCampaignApprovalCommand(
-                        gift = draft.giftTemplate,
-                        campaign = draft.campaignTemplate
-                    )
-                    approvalService.approveDraft(sync.draftId, command)
+                    approvalService.approveDraft(sync.draftId)
                 }
             }
         }

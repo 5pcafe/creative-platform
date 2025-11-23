@@ -73,11 +73,6 @@ data class CampaignDraftCommand(
     val notes: String?
 )
 
-data class PartnerCampaignApprovalCommand(
-    val gift: PartnerGiftTemplate,
-    val campaign: PartnerCampaignTemplate
-)
-
 data class BillIngestionCommand(
     val partnerId: UUID,
     val storeId: UUID,

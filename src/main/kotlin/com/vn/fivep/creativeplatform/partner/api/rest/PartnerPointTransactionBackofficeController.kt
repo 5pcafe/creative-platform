@@ -1,8 +1,8 @@
 package com.vn.fivep.creativeplatform.partner.api.rest
 
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerPointTransactionResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.toResponse
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerReportingService
-import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransaction
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransactionState
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import org.springframework.web.bind.annotation.GetMapping
@@ -26,18 +26,5 @@ class PartnerPointTransactionBackofficeController(
         @RequestParam(defaultValue = "20") size: Int
     ): PagedResult<PartnerPointTransactionResponse> =
         partnerReportingService.searchPointTransactions(partnerId, storeId, state, page, size)
-            .mapItems { it.toDto() }
-
-    private fun PartnerPointTransaction.toDto() =
-        PartnerPointTransactionResponse(
-            id = id,
-            partnerId = partnerId,
-            storeId = storeId,
-            staffId = staffId,
-            billId = billId,
-            userId = userId,
-            points = points,
-            amount = amount,
-            state = state.name
-        )
+            .mapItems { it.toResponse() }
 }

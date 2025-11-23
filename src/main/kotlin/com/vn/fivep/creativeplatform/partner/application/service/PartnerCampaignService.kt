@@ -54,6 +54,9 @@ class PartnerCampaignService(
         return draft
     }
 
+    suspend fun getDraft(id: UUID): PartnerCampaignDraft =
+        partnerCampaignDraftRepository.findById(id) ?: error("Draft not found")
+
     suspend fun listDrafts(partnerId: UUID?, page: Int, size: Int): PagedResult<PartnerCampaignDraft> =
         partnerCampaignDraftRepository.search(partnerId, null, page, size)
 

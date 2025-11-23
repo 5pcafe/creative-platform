@@ -1,6 +1,7 @@
 package com.vn.fivep.creativeplatform.partner.infrastructure.persistence.mapper
 
 import com.fasterxml.jackson.core.type.TypeReference
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.vn.fivep.creativeplatform.partner.domain.model.Partner
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBillReceipt
@@ -40,7 +41,7 @@ import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.P
 import java.util.UUID
 
 object PartnerPersistenceMapper {
-    private val mapper = jacksonObjectMapper()
+    private val mapper = jacksonObjectMapper().registerModule(JavaTimeModule())
     private val uuidSetType = object : TypeReference<Set<UUID>>() {}
     private val stringSetType = object : TypeReference<Set<String>>() {}
     private val stringListType = object : TypeReference<List<String>>() {}

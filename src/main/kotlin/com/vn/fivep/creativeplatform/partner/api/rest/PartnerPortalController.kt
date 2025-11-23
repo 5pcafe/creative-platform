@@ -2,8 +2,10 @@ package com.vn.fivep.creativeplatform.partner.api.rest
 
 import com.vn.fivep.creativeplatform.partner.api.dto.BillEarnRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftDetailResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.IssueGiftRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerPointTransactionResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerProfileResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffResponse
@@ -11,8 +13,10 @@ import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStoreRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStoreResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PointPolicyRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PointPolicyResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.toDetailResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.toDomainCampaign
 import com.vn.fivep.creativeplatform.partner.api.dto.toDomainGift
+import com.vn.fivep.creativeplatform.partner.api.dto.toResponse
 import com.vn.fivep.creativeplatform.partner.application.security.PartnerPermissionService
 import com.vn.fivep.creativeplatform.partner.application.security.PartnerPrincipal
 import com.vn.fivep.creativeplatform.partner.application.service.BillIngestionCommand
@@ -21,6 +25,7 @@ import com.vn.fivep.creativeplatform.partner.application.service.CreateStaffComm
 import com.vn.fivep.creativeplatform.partner.application.service.IssueGiftCommand
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerCampaignService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerGiftIssueService
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerReportingService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerPointPolicyService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerPointsService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerStaffService
@@ -28,6 +33,7 @@ import com.vn.fivep.creativeplatform.partner.application.service.PartnerStoreSer
 import com.vn.fivep.creativeplatform.partner.application.service.PointPolicyCommand
 import com.vn.fivep.creativeplatform.partner.application.service.UpsertStoreCommand
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStore
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransactionState
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerStoreSearchCriteria
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import com.vn.fivep.creativeplatform.shared.application.security.PlatformSecurity
@@ -49,6 +55,7 @@ class PartnerPortalController(
     private val partnerCampaignService: PartnerCampaignService,
     private val partnerGiftIssueService: PartnerGiftIssueService,
     private val partnerPointPolicyService: PartnerPointPolicyService,
+    private val partnerReportingService: PartnerReportingService,
     private val partnerPermissionService: PartnerPermissionService
 ) {
 
@@ -162,6 +169,21 @@ class PartnerPortalController(
         }
     }
 
+    @GetMapping("/point-transactions")
+    suspend fun listPointTransactions(
+        @RequestParam(required = false) storeId: UUID?,
+        @RequestParam(required = false) state: PartnerPointTransactionState?,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+    ): PagedResult<PartnerPointTransactionResponse> {
+        val principal = currentPrincipal()
+        storeId?.let {
+            require(partnerPermissionService.canManageStore(it, principal)) { "Not allowed" }
+        }
+        return partnerReportingService.searchPointTransactions(principal.partnerId, storeId, state, page, size)
+            .mapItems { it.toResponse() }
+    }
+
     @PostMapping("/campaign-drafts")
     suspend fun createDraft(@RequestBody request: CampaignDraftRequest): CampaignDraftResponse {
         val principal = currentPrincipal()
@@ -175,7 +197,14 @@ class PartnerPortalController(
             ),
             principal
         )
-        return CampaignDraftResponse(draft.id, draft.partnerId, draft.state.name, draft.storeIds)
+        return draft.toResponse()
+    }
+
+    @GetMapping("/campaign-drafts/{draftId}")
+    suspend fun getDraft(@PathVariable draftId: UUID): CampaignDraftDetailResponse {
+        val principal = currentPrincipal()
+        val draft = partnerCampaignService.getDraft(draftId, principal)
+        return draft.toDetailResponse()
     }
 
     @GetMapping("/campaign-drafts")
@@ -185,14 +214,14 @@ class PartnerPortalController(
     ): PagedResult<CampaignDraftResponse> {
         val principal = currentPrincipal()
         return partnerCampaignService.listDrafts(principal.partnerId, page, size)
-            .mapItems { CampaignDraftResponse(it.id, it.partnerId, it.state.name, it.storeIds) }
+            .mapItems { it.toResponse() }
     }
 
     @PostMapping("/campaign-drafts/{draftId}/submit")
     suspend fun submitDraft(@PathVariable draftId: UUID): CampaignDraftResponse {
         val principal = currentPrincipal()
         val draft = partnerCampaignService.submitDraft(draftId, principal)
-        return CampaignDraftResponse(draft.id, draft.partnerId, draft.state.name, draft.storeIds)
+        return draft.toResponse()
     }
 
     @PostMapping("/bills")
