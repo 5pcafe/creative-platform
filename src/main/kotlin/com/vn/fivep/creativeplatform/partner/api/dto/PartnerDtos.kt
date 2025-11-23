@@ -71,20 +71,32 @@ data class PartnerStoreResponse(
 )
 
 data class PartnerStaffRequest(
-    val username: String,
     val password: String,
+    val fullName: String,
+    val email: String,
+    val phone: String,
     val role: PartnerStaffRole,
     val storeIds: Set<UUID> = emptySet()
 )
 
 data class PartnerStaffUpdateRequest(
+    val fullName: String,
+    val email: String,
+    val phone: String,
     val role: PartnerStaffRole,
     val storeIds: Set<UUID>
+)
+
+data class PartnerStoreStatusRequest(
+    val status: PartnerStoreStatus
 )
 
 data class PartnerStaffResponse(
     val id: UUID?,
     val username: String,
+    val fullName: String,
+    val email: String,
+    val phone: String,
     val role: PartnerStaffRole,
     val storeIds: Set<UUID>
 )

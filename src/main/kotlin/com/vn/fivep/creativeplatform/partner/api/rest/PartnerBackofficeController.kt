@@ -129,8 +129,10 @@ class PartnerBackofficeController(
         partnerStaffService.createStaff(
             CreateStaffCommand(
                 partnerId = partnerId,
-                username = request.username,
                 rawPassword = request.password,
+                fullName = request.fullName,
+                email = request.email,
+                phone = request.phone,
                 role = request.role,
                 storeIds = request.storeIds,
                 capabilities = emptySet()
@@ -187,7 +189,7 @@ class PartnerBackofficeController(
     )
 
     private fun PartnerStaff.toResponse() =
-        PartnerStaffResponse(id, username, role, storeIds)
+        PartnerStaffResponse(id, username, fullName, email, phone, role, storeIds)
 
     private fun com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointPolicy.toResponse() =
         PointPolicyResponse(id, storeId, minBillAmount, stepAmount, pointPerStep, multiplier, maxPointsPerBill)

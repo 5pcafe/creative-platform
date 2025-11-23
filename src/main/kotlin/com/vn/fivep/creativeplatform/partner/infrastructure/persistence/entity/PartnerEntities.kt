@@ -75,6 +75,12 @@ data class PartnerStaffEntity(
     val partnerId: UUID,
     @Column("username")
     val username: String,
+    @Column("full_name")
+    val fullName: String,
+    @Column("email")
+    val email: String?,
+    @Column("phone")
+    val phone: String?,
     @Column("password_hash")
     val passwordHash: String,
     @Column("role")

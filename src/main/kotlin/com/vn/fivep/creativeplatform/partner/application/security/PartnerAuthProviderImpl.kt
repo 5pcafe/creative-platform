@@ -20,7 +20,7 @@ class PartnerAuthProviderImpl(
 
     override fun findByUsername(username: String): Mono<UserDetails> =
         Mono.fromCallable {
-            runBlocking { partnerStaffRepository.findByUsername(username) }
+            runBlocking { findStaffByIdentifier(username) }
         }.flatMap { staff ->
             if (staff == null) {
                 Mono.empty()
@@ -28,6 +28,14 @@ class PartnerAuthProviderImpl(
                 Mono.just(toPrincipal(staff))
             }
         }
+
+    private suspend fun findStaffByIdentifier(identifier: String): PartnerStaff? {
+        val normalizedEmail = identifier.trim().lowercase()
+        val normalizedPhone = identifier.trim()
+        return partnerStaffRepository.findByUsername(identifier)
+            ?: partnerStaffRepository.findByEmail(normalizedEmail)
+            ?: partnerStaffRepository.findByPhone(normalizedPhone)
+    }
 
     private fun toPrincipal(staff: PartnerStaff): PartnerPrincipal {
         require(staff.status == PartnerStaffStatus.ACTIVE) { "Staff is not active" }

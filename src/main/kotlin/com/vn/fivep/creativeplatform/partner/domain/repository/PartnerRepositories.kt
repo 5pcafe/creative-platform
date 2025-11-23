@@ -53,6 +53,8 @@ interface PartnerStaffRepository {
     suspend fun findById(id: UUID): PartnerStaff?
     suspend fun findByPartnerId(partnerId: UUID): List<PartnerStaff>
     suspend fun findByUsername(username: String): PartnerStaff?
+    suspend fun findByEmail(email: String): PartnerStaff?
+    suspend fun findByPhone(phone: String): PartnerStaff?
 }
 
 interface PartnerCapabilityRepository {

@@ -42,14 +42,19 @@ data class UpsertStoreCommand(
 
 data class CreateStaffCommand(
     val partnerId: UUID,
-    val username: String,
     val rawPassword: String,
+    val fullName: String,
+    val email: String,
+    val phone: String,
     val role: PartnerStaffRole,
     val storeIds: Set<UUID>,
     val capabilities: Set<PartnerCapabilityFlag> = emptySet()
 )
 
 data class UpdateStaffCommand(
+    val fullName: String,
+    val email: String,
+    val phone: String,
     val role: PartnerStaffRole,
     val storeIds: Set<UUID>,
     val capabilities: Set<PartnerCapabilityFlag>

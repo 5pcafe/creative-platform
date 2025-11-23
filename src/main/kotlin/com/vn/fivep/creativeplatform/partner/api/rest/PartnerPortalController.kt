@@ -9,8 +9,10 @@ import com.vn.fivep.creativeplatform.partner.api.dto.PartnerPointTransactionResp
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerProfileResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffUpdateRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStoreRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStoreResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStoreStatusRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PointPolicyRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PointPolicyResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.toDetailResponse
@@ -31,15 +33,19 @@ import com.vn.fivep.creativeplatform.partner.application.service.PartnerPointsSe
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerStaffService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerStoreService
 import com.vn.fivep.creativeplatform.partner.application.service.PointPolicyCommand
+import com.vn.fivep.creativeplatform.partner.application.service.UpdateStaffCommand
 import com.vn.fivep.creativeplatform.partner.application.service.UpsertStoreCommand
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaff
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStore
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransactionState
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerStoreSearchCriteria
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import com.vn.fivep.creativeplatform.shared.application.security.PlatformSecurity
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -103,29 +109,107 @@ class PartnerPortalController(
         ).items.map { it.toResponse() }
     }
 
+    @GetMapping("/stores/accessible")
+    suspend fun listAccessibleStores(): List<PartnerStoreResponse> {
+        val principal = currentPrincipal()
+        return partnerStoreService.listAccessibleStores(principal).map { it.toResponse() }
+    }
+
+    @PutMapping("/stores/{storeId}")
+    suspend fun updateStore(
+        @PathVariable storeId: UUID,
+        @RequestBody request: PartnerStoreRequest
+    ): PartnerStoreResponse {
+        val principal = currentPrincipal()
+        val store = partnerStoreService.updateStore(
+            storeId,
+            UpsertStoreCommand(
+                partnerId = principal.partnerId,
+                name = request.name,
+                address = request.address,
+                latitude = request.latitude,
+                longitude = request.longitude,
+                contactName = request.contactName,
+                contactPhone = request.contactPhone,
+                contactEmail = request.contactEmail,
+                openingHours = request.openingHours,
+                images = request.images
+            ),
+            principal
+        )
+        return store.toResponse()
+    }
+
+    @PatchMapping("/stores/{storeId}/status")
+    suspend fun changeStoreStatus(
+        @PathVariable storeId: UUID,
+        @RequestBody request: PartnerStoreStatusRequest
+    ): PartnerStoreResponse {
+        val principal = currentPrincipal()
+        val store = partnerStoreService.changeStatus(storeId, request.status, principal)
+        return store.toResponse()
+    }
+
     @PostMapping("/staff")
     suspend fun createStaff(@RequestBody request: PartnerStaffRequest): PartnerStaffResponse {
         val principal = currentPrincipal()
         val staff = partnerStaffService.createStaff(
             CreateStaffCommand(
                 partnerId = principal.partnerId,
-                username = request.username,
                 rawPassword = request.password,
+                fullName = request.fullName,
+                email = request.email,
+                phone = request.phone,
                 role = request.role,
                 storeIds = request.storeIds,
                 capabilities = emptySet()
             ),
             principal
         )
-        return PartnerStaffResponse(staff.id, staff.username, staff.role, staff.storeIds)
+        return staff.toResponse()
     }
 
     @GetMapping("/staff")
     suspend fun listStaff(): List<PartnerStaffResponse> {
         val principal = currentPrincipal()
         return partnerStaffService.listByPartner(principal.partnerId).map {
-            PartnerStaffResponse(it.id, it.username, it.role, it.storeIds)
+            it.toResponse()
         }
+    }
+
+    @PutMapping("/staff/{staffId}")
+    suspend fun updateStaff(
+        @PathVariable staffId: UUID,
+        @RequestBody request: PartnerStaffUpdateRequest
+    ): PartnerStaffResponse {
+        val principal = currentPrincipal()
+        val staff = partnerStaffService.updateStaff(
+            staffId,
+            UpdateStaffCommand(
+                fullName = request.fullName,
+                email = request.email,
+                phone = request.phone,
+                role = request.role,
+                storeIds = request.storeIds,
+                capabilities = emptySet()
+            ),
+            principal
+        )
+        return staff.toResponse()
+    }
+
+    @PostMapping("/staff/{staffId}/suspend")
+    suspend fun suspendStaff(@PathVariable staffId: UUID): PartnerStaffResponse {
+        val principal = currentPrincipal()
+        val staff = partnerStaffService.suspendStaff(staffId, principal)
+        return staff.toResponse()
+    }
+
+    @PostMapping("/staff/{staffId}/activate")
+    suspend fun activateStaff(@PathVariable staffId: UUID): PartnerStaffResponse {
+        val principal = currentPrincipal()
+        val staff = partnerStaffService.activateStaff(staffId, principal)
+        return staff.toResponse()
     }
 
     @PostMapping("/policies")
@@ -280,4 +364,7 @@ class PartnerPortalController(
         openingHours = openingHours,
         images = images
     )
+
+    private fun PartnerStaff.toResponse(): PartnerStaffResponse =
+        PartnerStaffResponse(id, username, fullName, email, phone, role, storeIds)
 }

@@ -72,6 +72,12 @@ interface PartnerStaffR2dbcRepository : CoroutineCrudRepository<PartnerStaffEnti
 
     @Query("select * from partner_staff where username = :username limit 1")
     suspend fun findByUsername(username: String): PartnerStaffEntity?
+
+    @Query("select * from partner_staff where email = :email limit 1")
+    suspend fun findByEmail(email: String): PartnerStaffEntity?
+
+    @Query("select * from partner_staff where phone = :phone limit 1")
+    suspend fun findByPhone(phone: String): PartnerStaffEntity?
 }
 
 interface PartnerCapabilityR2dbcRepository : CoroutineCrudRepository<PartnerCapabilityEntity, UUID> {

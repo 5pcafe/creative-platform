@@ -95,6 +95,12 @@ class PartnerStaffRepositoryImpl(
 
     override suspend fun findByUsername(username: String): com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaff? =
         partnerStaffR2dbcRepository.findByUsername(username)?.let(PartnerPersistenceMapper::toDomain)
+
+    override suspend fun findByEmail(email: String): com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaff? =
+        partnerStaffR2dbcRepository.findByEmail(email)?.let(PartnerPersistenceMapper::toDomain)
+
+    override suspend fun findByPhone(phone: String): com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaff? =
+        partnerStaffR2dbcRepository.findByPhone(phone)?.let(PartnerPersistenceMapper::toDomain)
 }
 
 @Repository
