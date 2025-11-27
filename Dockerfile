@@ -10,6 +10,8 @@ COPY src ./src
 
 RUN mvn clean package -DskipTests
 
+FROM busybox:1.36.1-uclibc AS busybox
+
 FROM docker.io/eclipse-temurin:21-jre-alpine as runtime
 
 WORKDIR /app
@@ -17,5 +19,7 @@ WORKDIR /app
 ENV OPENAI_API_KEY=""
 
 COPY --from=build /app/target/*.jar app.jar
+
+COPY --from=busybox /bin/wget /usr/bin/wget
 
 CMD ["java", "-jar", "app.jar"]
