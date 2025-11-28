@@ -3,6 +3,7 @@ package com.vn.fivep.creativeplatform.partner.domain.model
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignSource
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftExpiryType
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftKind
 import java.time.Instant
 
@@ -23,5 +24,7 @@ data class PartnerCampaignTemplate(
     val perUserLimit: Int?,
     val status: CampaignStatus,
     val totalStock: Long?,
-    val price: Long
+    val price: Long,
+    val giftExpiryType: GiftExpiryType?,
+    val giftExpiryValue: Long?
 )

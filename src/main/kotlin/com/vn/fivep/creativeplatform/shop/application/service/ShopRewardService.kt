@@ -24,6 +24,7 @@ class ShopRewardService(
             val campaigns = when (block.filterCondition) {
                 BlockFilterCondition.CAMPAIGN -> resolveCampaignsByIds(block.condition.campaignIds)
                 BlockFilterCondition.SERVICE -> resolveCampaignsByServices(block.condition.serviceIds)
+                BlockFilterCondition.PARTNER -> resolveCampaignsByPartner(block.condition.partnerId, block.condition.storeIds)
             }
             if (campaigns.isEmpty()) return@withContext emptyList()
 
@@ -39,7 +40,7 @@ class ShopRewardService(
         val campaigns = mutableListOf<Campaign>()
         ids.forEach { id ->
             val campaign = campaignRepository.findById(id)
-            if (campaign != null && campaign.status == CampaignStatus.ACTIVE) {
+            if (campaign != null && campaign.isAvailable()) {
                 campaigns += campaign
             }
         }
@@ -52,21 +53,16 @@ class ShopRewardService(
         val matchedGiftTypeIds = collectGiftTypeIdsByServices(targetServices)
         if (matchedGiftTypeIds.isEmpty()) return emptyList()
 
-        val campaigns = mutableListOf<Campaign>()
-        var page = 0
-        while (true) {
-            val pageResult = campaignRepository.list(page, PAGE_SIZE)
-            pageResult.items.filter {
-                it.status == CampaignStatus.ACTIVE && matchedGiftTypeIds.contains(it.giftTypeId)
-            }.let { campaigns.addAll(it) }
-            if (pageResult.items.isEmpty() || ((page + 1).toLong() * PAGE_SIZE) >= pageResult.total) break
-            page++
-        }
+        val campaigns = fetchCampaignsByGiftTypes(matchedGiftTypeIds)
+        return sortCampaigns(campaigns)
+    }
 
-        return campaigns.sortedWith(
-            compareByDescending<Campaign> { it.startAt ?: Instant.EPOCH }
-                .thenBy { it.name }
-        )
+    private suspend fun resolveCampaignsByPartner(partnerId: UUID?, storeIds: List<UUID>): List<Campaign> {
+        if (partnerId == null) return emptyList()
+        val matchedGiftTypeIds = collectGiftTypeIdsByPartner(partnerId, storeIds)
+        if (matchedGiftTypeIds.isEmpty()) return emptyList()
+        val campaigns = fetchCampaignsByGiftTypes(matchedGiftTypeIds)
+        return sortCampaigns(campaigns)
     }
 
     private suspend fun collectGiftTypeIdsByServices(serviceIds: Set<String>): Set<UUID> {
@@ -86,6 +82,51 @@ class ShopRewardService(
         return matched
     }
 
+    private suspend fun collectGiftTypeIdsByPartner(partnerId: UUID, storeIds: List<UUID>): Set<UUID> {
+        val matched = mutableSetOf<UUID>()
+        val storeFilter = storeIds.toSet()
+        var page = 0
+        while (true) {
+            val pageResult = giftTypeRepository.list(page, PAGE_SIZE)
+            pageResult.items.forEach { giftType ->
+                val id = giftType.id ?: return@forEach
+                val scopes = giftType.condition.partners
+                if (scopes.any { scope ->
+                        scope.partnerId == partnerId && (storeFilter.isEmpty() ||
+                            scope.storeIds.isEmpty() ||
+                            scope.storeIds.any { it in storeFilter })
+                    }
+                ) {
+                    matched += id
+                }
+            }
+            if (pageResult.items.isEmpty() || ((page + 1).toLong() * PAGE_SIZE) >= pageResult.total) break
+            page++
+        }
+        return matched
+    }
+
+    private suspend fun fetchCampaignsByGiftTypes(giftTypeIds: Set<UUID>): List<Campaign> {
+        if (giftTypeIds.isEmpty()) return emptyList()
+        val campaigns = mutableListOf<Campaign>()
+        var page = 0
+        while (true) {
+            val pageResult = campaignRepository.list(page, PAGE_SIZE)
+            pageResult.items.filter {
+                giftTypeIds.contains(it.giftTypeId) && it.isAvailable()
+            }.let { campaigns.addAll(it) }
+            if (pageResult.items.isEmpty() || ((page + 1).toLong() * PAGE_SIZE) >= pageResult.total) break
+            page++
+        }
+        return campaigns
+    }
+
+    private fun sortCampaigns(campaigns: List<Campaign>): List<Campaign> =
+        campaigns.sortedWith(
+            compareByDescending<Campaign> { it.startAt ?: Instant.EPOCH }
+                .thenBy { it.name }
+        )
+
     private suspend fun loadGiftTypesForCampaigns(campaigns: List<Campaign>): Map<UUID, GiftType> {
         val ids = campaigns.map { it.giftTypeId }.toSet()
         val map = mutableMapOf<UUID, GiftType>()
@@ -94,6 +135,9 @@ class ShopRewardService(
         }
         return map
     }
+
+    private fun Campaign.isAvailable(): Boolean =
+        status == CampaignStatus.ACTIVE && canIssueMore()
 
     companion object {
         private const val PAGE_SIZE = 100

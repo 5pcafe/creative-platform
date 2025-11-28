@@ -2,6 +2,7 @@ package com.vn.fivep.creativeplatform.backoffice.api.dto
 
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignSource
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftExpiryType
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftKind
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
@@ -58,7 +59,9 @@ data class CampaignRequest(
     val perUserLimit: Int?,
     val status: CampaignStatus,
     val totalStock: Long?,
-    val price: Long
+    val price: Long,
+    val giftExpiryType: GiftExpiryType? = null,
+    val giftExpiryValue: Long? = null
 )
 
 data class CampaignResponse(
@@ -72,6 +75,8 @@ data class CampaignResponse(
     val status: CampaignStatus,
     val totalStock: Long?,
     val price: Long,
+    val giftExpiryType: GiftExpiryType?,
+    val giftExpiryValue: Long?,
     val totalClaimed: Long,
     val updatedAt: Instant?
 )

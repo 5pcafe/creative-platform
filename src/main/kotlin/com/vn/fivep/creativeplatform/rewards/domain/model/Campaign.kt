@@ -14,6 +14,8 @@ data class Campaign(
     val status: CampaignStatus,
     val totalStock: Long?,
     val price: Long,
+    val giftExpiryType: GiftExpiryType? = null,
+    val giftExpiryValue: Long? = null,
     val totalClaimed: Long = 0,
     val createdAt: Instant? = null,
     val updatedAt: Instant? = null
@@ -30,4 +32,11 @@ data class Campaign(
 
     fun incrementClaimed(): Campaign =
         copy(totalClaimed = totalClaimed + 1)
+
+    fun resolveGiftExpiry(issuedAt: Instant): Instant? =
+        when (giftExpiryType) {
+            GiftExpiryType.FIXED_TIME -> giftExpiryValue?.let(Instant::ofEpochMilli)
+            GiftExpiryType.AFTER_ISSUED -> giftExpiryValue?.let { issuedAt.plusMillis(it) }
+            null -> endAt
+        }
 }

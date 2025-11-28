@@ -5,7 +5,8 @@ import java.util.UUID
 
 enum class BlockFilterCondition {
     CAMPAIGN,
-    SERVICE
+    SERVICE,
+    PARTNER
 }
 
 enum class BlockStatus {
@@ -16,7 +17,9 @@ enum class BlockStatus {
 
 data class BlockCondition(
     val campaignIds: List<UUID> = emptyList(),
-    val serviceIds: List<String> = emptyList()
+    val serviceIds: List<String> = emptyList(),
+    val partnerId: UUID? = null,
+    val storeIds: List<UUID> = emptyList()
 )
 
 data class ShopBlock(

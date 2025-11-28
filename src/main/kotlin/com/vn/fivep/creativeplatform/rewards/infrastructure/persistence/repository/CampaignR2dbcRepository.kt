@@ -25,4 +25,24 @@ interface CampaignR2dbcRepository : CoroutineCrudRepository<CampaignEntity, UUID
         """
     )
     suspend fun findActiveById(id: UUID, now: Instant): CampaignEntity?
+
+    @Query(
+        """
+        select * from campaigns
+        where status = 'DRAFT'
+          and start_at is not null
+          and start_at <= :now
+        """
+    )
+    fun findStartingBefore(now: Instant): Flow<CampaignEntity>
+
+    @Query(
+        """
+        select * from campaigns
+        where status = 'ACTIVE'
+          and end_at is not null
+          and end_at <= :now
+        """
+    )
+    fun findEndingBefore(now: Instant): Flow<CampaignEntity>
 }

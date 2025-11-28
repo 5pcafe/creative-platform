@@ -4,6 +4,7 @@ import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignSource
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftKind
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftExpiryType
 import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
@@ -26,7 +27,9 @@ data class CampaignCommand(
     val perUserLimit: Int?,
     val status: CampaignStatus,
     val totalStock: Long?,
-    val price: Long
+    val price: Long,
+    val giftExpiryType: GiftExpiryType?,
+    val giftExpiryValue: Long?
 )
 
 data class IssueByPointsCommand(

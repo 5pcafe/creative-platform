@@ -72,7 +72,7 @@ class IssueByPointsSagaService(
                 issuedAt = now,
                 activatedAt = null,
                 redeemedAt = null,
-                expiresAt = campaign.endAt,
+                expiresAt = campaign.resolveGiftExpiry(now),
                 partnerId = command.partnerId,
                 storeId = command.storeId,
                 staffId = command.staffId,

@@ -10,6 +10,7 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStoreStatus
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignSource
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftExpiryType
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftKind
 import java.time.Instant
 import java.util.UUID
@@ -144,7 +145,9 @@ data class CampaignTemplateDto(
     val perUserLimit: Int?,
     val status: CampaignStatus,
     val totalStock: Long?,
-    val price: Long
+    val price: Long,
+    val giftExpiryType: GiftExpiryType? = null,
+    val giftExpiryValue: Long? = null
 )
 
 data class CampaignDraftResponse(
@@ -266,7 +269,9 @@ fun CampaignTemplateDto.toDomainCampaign(): PartnerCampaignTemplate = PartnerCam
     perUserLimit = perUserLimit,
     status = status,
     totalStock = totalStock,
-    price = price
+    price = price,
+    giftExpiryType = giftExpiryType,
+    giftExpiryValue = giftExpiryValue
 )
 
 fun PartnerGiftTemplate.toDto(): GiftTemplateDto =
@@ -288,5 +293,7 @@ fun PartnerCampaignTemplate.toDto(): CampaignTemplateDto =
         perUserLimit = perUserLimit,
         status = status,
         totalStock = totalStock,
-        price = price
+        price = price,
+        giftExpiryType = giftExpiryType,
+        giftExpiryValue = giftExpiryValue
     )

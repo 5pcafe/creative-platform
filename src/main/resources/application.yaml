@@ -6,6 +6,17 @@ spring:
         bucket: five-p-coffee.firebasestorage.app
         default-folder: uploads
         public-base-url: https://storage.googleapis.com
+#  mail:
+#    host: smtp.gmail.com
+#    port: 587
+#    username: ${MAIL_USERNAME:}
+#    password: ${MAIL_PASSWORD:}
+#    properties:
+#      mail:
+#        smtp:
+#          auth: true
+#          starttls:
+#            enable: true
 
   datasource:
     url: ${JDBC_URL:jdbc:postgresql://localhost:5432/creative_platform}

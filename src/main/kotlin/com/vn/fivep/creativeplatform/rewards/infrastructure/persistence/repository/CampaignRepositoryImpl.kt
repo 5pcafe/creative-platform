@@ -4,6 +4,7 @@ import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
 import com.vn.fivep.creativeplatform.rewards.domain.repository.CampaignRepository
 import com.vn.fivep.creativeplatform.rewards.infrastructure.persistence.mapper.CampaignMapper
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Repository
@@ -44,4 +45,10 @@ class CampaignRepositoryImpl(
 
     override suspend fun findActiveById(id: UUID, now: Instant): Campaign? =
         campaignR2dbcRepository.findActiveById(id, now)?.let(CampaignMapper::toDomain)
+
+    override fun findStartingBefore(now: Instant): Flow<Campaign> =
+        campaignR2dbcRepository.findStartingBefore(now).map(CampaignMapper::toDomain)
+
+    override fun findEndingBefore(now: Instant): Flow<Campaign> =
+        campaignR2dbcRepository.findEndingBefore(now).map(CampaignMapper::toDomain)
 }

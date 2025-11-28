@@ -8,6 +8,7 @@ import com.vn.fivep.creativeplatform.rewards.domain.event.GiftRevoked
 import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignSource
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
+import com.vn.fivep.creativeplatform.rewards.domain.model.GiftExpiryType
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftType
 import com.vn.fivep.creativeplatform.rewards.domain.model.IssuedGift
 import com.vn.fivep.creativeplatform.rewards.domain.model.IssuedGiftState
@@ -88,7 +89,9 @@ class RewardsService(
             perUserLimit = command.perUserLimit,
             status = command.status,
             totalStock = command.totalStock,
-            price = command.price
+            price = command.price,
+            giftExpiryType = command.giftExpiryType,
+            giftExpiryValue = command.giftExpiryValue
         )
         validateCampaignWindow(campaign)
         return campaignRepository.save(campaign)
@@ -113,6 +116,8 @@ class RewardsService(
             status = command.status,
             totalStock = command.totalStock,
             price = command.price,
+            giftExpiryType = command.giftExpiryType,
+            giftExpiryValue = command.giftExpiryValue,
             totalClaimed = existing.totalClaimed
         )
         validateCampaignWindow(updated)
@@ -133,6 +138,30 @@ class RewardsService(
         val campaign = campaignRepository.findById(id) ?: error("Campaign not found")
         val updated = campaign.copy(status = CampaignStatus.ENDED)
         return campaignRepository.save(updated)
+    }
+
+    @Transactional
+    suspend fun transitionScheduledCampaigns(now: Instant = Instant.now()): CampaignLifecycleResult {
+        val pendingActivations = campaignRepository.findStartingBefore(now).toList()
+        val pendingEndings = campaignRepository.findEndingBefore(now).toList()
+
+        val activated = mutableListOf<Campaign>()
+        pendingActivations.forEach { campaign ->
+            val updated = campaign.copy(status = CampaignStatus.ACTIVE)
+            validateCampaignWindow(updated)
+            activated += campaignRepository.save(updated)
+        }
+
+        val ended = mutableListOf<Campaign>()
+        pendingEndings.forEach { campaign ->
+            val updated = campaign.copy(status = CampaignStatus.ENDED)
+            ended += campaignRepository.save(updated)
+        }
+
+        return CampaignLifecycleResult(
+            activated = activated,
+            ended = ended
+        )
     }
 
     suspend fun listUserGifts(userId: String, state: IssuedGiftState?): List<IssuedGift> =
@@ -170,7 +199,7 @@ class RewardsService(
             issuedAt = now,
             activatedAt = null,
             redeemedAt = null,
-            expiresAt = campaign.endAt,
+            expiresAt = campaign.resolveGiftExpiry(now),
             partnerId = partnerId,
             storeId = storeId,
             staffId = staffId,
@@ -340,6 +369,16 @@ class RewardsService(
             require(stock >= 0) { "Total stock cannot be negative" }
             require(campaign.totalClaimed <= stock) { "Claimed count cannot exceed stock" }
         }
+        when (campaign.giftExpiryType) {
+            GiftExpiryType.FIXED_TIME -> {
+                requireNotNull(campaign.giftExpiryValue) { "giftExpiryValue is required for FIXED_TIME" }
+            }
+            GiftExpiryType.AFTER_ISSUED -> {
+                val duration = campaign.giftExpiryValue
+                require(duration != null && duration > 0) { "giftExpiryValue must be positive for AFTER_ISSUED" }
+            }
+            null -> { /* no-op */ }
+        }
     }
 
     private fun generateGiftCode(prefix: String): String {
@@ -349,3 +388,8 @@ class RewardsService(
         return "$head$suffix"
     }
 }
+
+data class CampaignLifecycleResult(
+    val activated: List<Campaign>,
+    val ended: List<Campaign>
+)

@@ -50,7 +50,9 @@ class PartnerCampaignApprovalService(
                 perUserLimit = campaignPayload.perUserLimit,
                 status = campaignPayload.status,
                 totalStock = campaignPayload.totalStock,
-                price = campaignPayload.price
+                price = campaignPayload.price,
+                giftExpiryType = campaignPayload.giftExpiryType,
+                giftExpiryValue = campaignPayload.giftExpiryValue
             )
             val campaign = rewardsService.createCampaign(campaignCommand)
 

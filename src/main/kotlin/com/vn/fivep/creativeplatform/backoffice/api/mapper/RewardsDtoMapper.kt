@@ -75,7 +75,9 @@ fun CampaignRequest.toCommand(): CampaignCommand =
         perUserLimit = perUserLimit,
         status = status,
         totalStock = totalStock,
-        price = price
+        price = price,
+        giftExpiryType = giftExpiryType,
+        giftExpiryValue = giftExpiryValue
     )
 
 fun Campaign.toResponse(): CampaignResponse =
@@ -90,6 +92,8 @@ fun Campaign.toResponse(): CampaignResponse =
         status = status,
         totalStock = totalStock,
         price = price,
+        giftExpiryType = giftExpiryType,
+        giftExpiryValue = giftExpiryValue,
         totalClaimed = totalClaimed,
         updatedAt = updatedAt
     )
