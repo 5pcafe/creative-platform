@@ -5,6 +5,7 @@ import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftDetailResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.IssueGiftRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerMetricsResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerPointTransactionResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerProfileResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffRequest
@@ -27,6 +28,7 @@ import com.vn.fivep.creativeplatform.partner.application.service.CreateStaffComm
 import com.vn.fivep.creativeplatform.partner.application.service.IssueGiftCommand
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerCampaignService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerGiftIssueService
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerMetricsService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerReportingService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerPointPolicyService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerPointsService
@@ -60,6 +62,7 @@ class PartnerPortalController(
     private val partnerPointsService: PartnerPointsService,
     private val partnerCampaignService: PartnerCampaignService,
     private val partnerGiftIssueService: PartnerGiftIssueService,
+    private val partnerMetricsService: PartnerMetricsService,
     private val partnerPointPolicyService: PartnerPointPolicyService,
     private val partnerReportingService: PartnerReportingService,
     private val partnerPermissionService: PartnerPermissionService
@@ -75,6 +78,12 @@ class PartnerPortalController(
             role = principal.staffRole,
             storeIds = principal.storeIds
         )
+    }
+
+    @GetMapping("/metrics")
+    suspend fun metrics(): PartnerMetricsResponse {
+        val principal = currentPrincipal()
+        return partnerMetricsService.getMetrics(principal.partnerId).toResponse()
     }
 
     @PostMapping("/stores")

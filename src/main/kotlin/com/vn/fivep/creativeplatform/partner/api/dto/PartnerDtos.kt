@@ -1,5 +1,7 @@
 package com.vn.fivep.creativeplatform.partner.api.dto
 
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerDailyRevenue
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerMetrics
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignDraft
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignTemplate
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerGiftTemplate
@@ -13,6 +15,9 @@ import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftExpiryType
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftKind
 import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.UUID
 
 data class PartnerRequest(
@@ -225,6 +230,20 @@ data class PartnerProfileResponse(
     val storeIds: Set<UUID>
 )
 
+data class PartnerMetricsResponse(
+    val totalTransactions: Long,
+    val totalMembershipPoints: Long,
+    val totalStores: Long,
+    val totalRedeemedGifts: Long,
+    val weeklyRevenue: List<PartnerDailyRevenueResponse>
+)
+
+data class PartnerDailyRevenueResponse(
+    val dayOfWeek: String,
+    val date: String,
+    val totalAmount: Long
+)
+
 data class PartnerPointTransactionResponse(
     val id: UUID?,
     val partnerId: UUID,
@@ -250,6 +269,22 @@ fun PartnerPointTransaction.toResponse() =
         amount = amount,
         state = state.name,
         createdAt = createdAt
+    )
+
+fun PartnerMetrics.toResponse(): PartnerMetricsResponse =
+    PartnerMetricsResponse(
+        totalTransactions = totalTransactions,
+        totalMembershipPoints = totalMembershipPoints,
+        totalStores = totalStores,
+        totalRedeemedGifts = totalRedeemedGifts,
+        weeklyRevenue = weeklyRevenue.map { it.toResponse() }
+    )
+
+fun PartnerDailyRevenue.toResponse(): PartnerDailyRevenueResponse =
+    PartnerDailyRevenueResponse(
+        dayOfWeek = dayOfWeek.name.lowercase(Locale.getDefault()).replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() },
+        date = date.format(DATE_FORMATTER),
+        totalAmount = totalAmount
     )
 
 fun GiftTemplateDto.toDomainGift(): PartnerGiftTemplate = PartnerGiftTemplate(
@@ -297,3 +332,5 @@ fun PartnerCampaignTemplate.toDto(): CampaignTemplateDto =
         giftExpiryType = giftExpiryType,
         giftExpiryValue = giftExpiryValue
     )
+
+private val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")

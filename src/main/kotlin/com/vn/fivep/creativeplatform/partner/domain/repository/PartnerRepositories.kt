@@ -19,6 +19,8 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStoreStatus
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 data class PartnerSearchCriteria(
@@ -46,6 +48,7 @@ interface PartnerStoreRepository {
     suspend fun findById(id: UUID): PartnerStore?
     suspend fun findByPartnerId(partnerId: UUID): List<PartnerStore>
     suspend fun search(criteria: PartnerStoreSearchCriteria): PagedResult<PartnerStore>
+    suspend fun countByPartnerId(partnerId: UUID): Long
 }
 
 interface PartnerStaffRepository {
@@ -80,7 +83,20 @@ interface PartnerPointTransactionRepository {
         page: Int,
         size: Int
     ): PagedResult<PartnerPointTransaction>
+    suspend fun countCompletedByPartner(partnerId: UUID): Long
+    suspend fun sumCompletedPointsByPartner(partnerId: UUID): Long
+    suspend fun sumDailyAmountByPartner(
+        partnerId: UUID,
+        startInclusive: Instant,
+        endExclusive: Instant,
+        zoneId: ZoneId
+    ): List<PartnerDailyAmount>
 }
+
+data class PartnerDailyAmount(
+    val date: LocalDate,
+    val totalAmount: Long
+)
 
 interface PartnerBillReceiptRepository {
     suspend fun save(bill: PartnerBillReceipt): PartnerBillReceipt

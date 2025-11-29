@@ -12,8 +12,10 @@ import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.P
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerStoreEntity
 import kotlinx.coroutines.flow.Flow
 import org.springframework.data.r2dbc.repository.Query
+import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 interface PartnerR2dbcRepository : CoroutineCrudRepository<PartnerEntity, UUID> {
@@ -63,6 +65,9 @@ interface PartnerStoreR2dbcRepository : CoroutineCrudRepository<PartnerStoreEnti
         """
     )
     suspend fun countSearch(partnerId: UUID, status: String?): Long
+
+    @Query("select count(*) from partner_stores where partner_id = :partnerId")
+    suspend fun countByPartnerId(partnerId: UUID): Long
 }
 
 interface PartnerStaffR2dbcRepository : CoroutineCrudRepository<PartnerStaffEntity, UUID> {
@@ -137,6 +142,44 @@ interface PartnerPointTransactionR2dbcRepository : CoroutineCrudRepository<Partn
         """
     )
     suspend fun countSearch(partnerId: UUID?, storeId: UUID?, state: String?): Long
+
+    @Query(
+        """
+        select count(*) from partner_point_transactions
+        where partner_id = :partnerId
+          and state = 'COMPLETED'
+        """
+    )
+    suspend fun countCompletedByPartner(partnerId: UUID): Long
+
+    @Query(
+        """
+        select coalesce(sum(points), 0) from partner_point_transactions
+        where partner_id = :partnerId
+          and state = 'COMPLETED'
+        """
+    )
+    suspend fun sumCompletedPointsByPartner(partnerId: UUID): Long
+
+    @Query(
+        """
+        select date_trunc('day', timezone(:zoneId, created_at))::date as day,
+               coalesce(sum(amount), 0) as total_amount
+        from partner_point_transactions
+        where partner_id = :partnerId
+          and state = 'COMPLETED'
+          and created_at >= :start
+          and created_at < :end
+        group by day
+        order by day
+        """
+    )
+    fun sumDailyAmountByPartner(
+        partnerId: UUID,
+        start: Instant,
+        end: Instant,
+        zoneId: String
+    ): Flow<PartnerDailyAmountRow>
 
     @Query(
         """
@@ -228,3 +271,10 @@ interface PartnerIssueRequestR2dbcRepository : CoroutineCrudRepository<PartnerIs
     )
     suspend fun countSearch(partnerId: UUID?, storeId: UUID?, state: String?): Long
 }
+
+data class PartnerDailyAmountRow(
+    @Column("day")
+    val day: LocalDate,
+    @Column("total_amount")
+    val totalAmount: Long
+)

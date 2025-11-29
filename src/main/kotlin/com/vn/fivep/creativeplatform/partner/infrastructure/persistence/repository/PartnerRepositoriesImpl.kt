@@ -10,6 +10,7 @@ import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerBillReceip
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerCampaignDraftRepository
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerCampaignSyncRepository
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerCapabilityRepository
+import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerDailyAmount
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerIssueRequestRepository
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerPointPolicyRepository
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerPointTransactionRepository
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 
 @Repository
@@ -75,6 +77,9 @@ class PartnerStoreRepositoryImpl(
         val total = partnerStoreR2dbcRepository.countSearch(criteria.partnerId, criteria.status?.name)
         return PagedResult(items, total, criteria.page, size)
     }
+
+    override suspend fun countByPartnerId(partnerId: UUID): Long =
+        partnerStoreR2dbcRepository.countByPartnerId(partnerId)
 }
 
 @Repository
@@ -166,6 +171,23 @@ class PartnerPointTransactionRepositoryImpl(
         val total = partnerPointTransactionR2dbcRepository.countSearch(partnerId, storeId, state?.name)
         return PagedResult(items, total, page, limit)
     }
+
+    override suspend fun countCompletedByPartner(partnerId: UUID): Long =
+        partnerPointTransactionR2dbcRepository.countCompletedByPartner(partnerId)
+
+    override suspend fun sumCompletedPointsByPartner(partnerId: UUID): Long =
+        partnerPointTransactionR2dbcRepository.sumCompletedPointsByPartner(partnerId)
+
+    override suspend fun sumDailyAmountByPartner(
+        partnerId: UUID,
+        startInclusive: Instant,
+        endExclusive: Instant,
+        zoneId: ZoneId
+    ): List<PartnerDailyAmount> =
+        partnerPointTransactionR2dbcRepository
+            .sumDailyAmountByPartner(partnerId, startInclusive, endExclusive, zoneId.id)
+            .map { PartnerDailyAmount(it.day, it.totalAmount) }
+            .toList()
 }
 
 @Repository

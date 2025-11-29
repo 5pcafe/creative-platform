@@ -14,6 +14,7 @@ interface IssuedGiftRepository {
     fun findByUser(userId: String, state: IssuedGiftState?): Flow<IssuedGift>
     suspend fun countIssued(userId: String, campaignId: UUID): Long
     suspend fun countAll(): Long
+    suspend fun countRedeemedByPartner(partnerId: UUID): Long
     fun findExpiringBefore(now: Instant): Flow<IssuedGift>
     suspend fun search(
         userId: String?,
