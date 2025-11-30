@@ -19,6 +19,10 @@ object GiftTypeMapper {
             imageUrl = domain.image,
             kind = domain.kind.name,
             conditionJson = mapper.writeValueAsString(domain.condition),
+            discountMaxAmount = domain.discountMaxAmount,
+            discountPercent = domain.discountPercent,
+            minBillAmount = domain.minBillAmount,
+            userGuide = domain.userGuide,
             createdAt = domain.createdAt,
             updatedAt = domain.updatedAt
         )
@@ -38,6 +42,10 @@ object GiftTypeMapper {
             image = entity.imageUrl,
             kind = GiftKind.valueOf(entity.kind),
             condition = condition,
+            discountMaxAmount = entity.discountMaxAmount,
+            discountPercent = entity.discountPercent,
+            minBillAmount = entity.minBillAmount,
+            userGuide = entity.userGuide,
             createdAt = entity.createdAt,
             updatedAt = entity.updatedAt
         )

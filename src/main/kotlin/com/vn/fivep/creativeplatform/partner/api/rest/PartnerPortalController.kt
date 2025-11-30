@@ -4,10 +4,15 @@ import com.vn.fivep.creativeplatform.partner.api.dto.BillEarnRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftDetailResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.CreateBudgetRequestDto
 import com.vn.fivep.creativeplatform.partner.api.dto.IssueGiftRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerMetricsResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerPointTransactionResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerProfileResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.BudgetAllocationResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetRequestResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetTransactionResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffUpdateRequest
@@ -25,7 +30,9 @@ import com.vn.fivep.creativeplatform.partner.application.security.PartnerPrincip
 import com.vn.fivep.creativeplatform.partner.application.service.BillIngestionCommand
 import com.vn.fivep.creativeplatform.partner.application.service.CampaignDraftCommand
 import com.vn.fivep.creativeplatform.partner.application.service.CreateStaffCommand
+import com.vn.fivep.creativeplatform.partner.application.service.CreateBudgetRequestCommand
 import com.vn.fivep.creativeplatform.partner.application.service.IssueGiftCommand
+import com.vn.fivep.creativeplatform.partner.application.service.PartnerBudgetManagementService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerCampaignService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerGiftIssueService
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerMetricsService
@@ -40,6 +47,8 @@ import com.vn.fivep.creativeplatform.partner.application.service.UpsertStoreComm
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaff
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStore
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransactionState
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudget
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetRequestState
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerStoreSearchCriteria
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import com.vn.fivep.creativeplatform.shared.application.security.PlatformSecurity
@@ -65,7 +74,8 @@ class PartnerPortalController(
     private val partnerMetricsService: PartnerMetricsService,
     private val partnerPointPolicyService: PartnerPointPolicyService,
     private val partnerReportingService: PartnerReportingService,
-    private val partnerPermissionService: PartnerPermissionService
+    private val partnerPermissionService: PartnerPermissionService,
+    private val partnerBudgetManagementService: PartnerBudgetManagementService
 ) {
 
     @GetMapping("/profile")
@@ -277,6 +287,65 @@ class PartnerPortalController(
             .mapItems { it.toResponse() }
     }
 
+    @GetMapping("/budgets")
+    suspend fun listBudgets(): List<PartnerBudgetResponse> {
+        val principal = currentPrincipal()
+        return partnerBudgetManagementService.listBudgets(principal.partnerId)
+            .map { it.toResponse() }
+    }
+
+    @PostMapping("/budget-requests")
+    suspend fun createBudgetRequest(@RequestBody request: CreateBudgetRequestDto): PartnerBudgetRequestResponse {
+        val principal = currentPrincipal()
+        val created = partnerBudgetManagementService.createRequest(
+            CreateBudgetRequestCommand(
+                partnerId = principal.partnerId,
+                budgetId = request.budgetId,
+                budgetName = request.budgetName,
+                requestedAmount = request.requestedAmount,
+                currency = request.currency,
+                purpose = request.purpose
+            )
+        )
+        return created.toResponse()
+    }
+
+    @GetMapping("/budget-requests")
+    suspend fun listBudgetRequests(
+        @RequestParam(required = false) state: PartnerBudgetRequestState?,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+    ): PagedResult<PartnerBudgetRequestResponse> {
+        val principal = currentPrincipal()
+        return partnerBudgetManagementService.listRequests(principal.partnerId, state, page, size)
+            .mapItems { it.toResponse() }
+    }
+
+    @GetMapping("/budgets/{budgetId}/transactions")
+    suspend fun listBudgetTransactions(
+        @PathVariable budgetId: UUID,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+    ): PagedResult<PartnerBudgetTransactionResponse> {
+        val principal = currentPrincipal()
+        val budget = ensureBudgetOwnership(budgetId, principal)
+        return partnerBudgetManagementService.listBudgetTransactions(budget.id ?: budgetId, page, size)
+            .mapItems { it.toResponse() }
+    }
+
+    @GetMapping("/budgets/{budgetId}/allocations")
+    suspend fun listBudgetAllocations(
+        @PathVariable budgetId: UUID,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+    ): PagedResult<BudgetAllocationResponse> {
+        val principal = currentPrincipal()
+        ensureBudgetOwnership(budgetId, principal)
+        return partnerBudgetManagementService
+            .listBudgetAllocations(budgetId, principal.partnerId, page, size)
+            .mapItems { it.toResponse() }
+    }
+
     @PostMapping("/campaign-drafts")
     suspend fun createDraft(@RequestBody request: CampaignDraftRequest): CampaignDraftResponse {
         val principal = currentPrincipal()
@@ -286,7 +355,10 @@ class PartnerPortalController(
                 storeIds = request.storeIds,
                 giftTemplate = request.gift.toDomainGift(),
                 campaignTemplate = request.campaign.toDomainCampaign(),
-                notes = request.notes
+                notes = request.notes,
+                fundingMode = request.fundingMode,
+                budgetId = request.budgetId,
+                budgetAmount = request.budgetAmount
             ),
             principal
         )
@@ -359,6 +431,13 @@ class PartnerPortalController(
 
     private suspend fun currentPrincipal(): PartnerPrincipal =
         PlatformSecurity.currentPrincipalAs<PartnerPrincipal>()
+
+    private suspend fun ensureBudgetOwnership(
+        budgetId: UUID,
+        principal: PartnerPrincipal
+    ): PartnerBudget = partnerBudgetManagementService.getBudget(budgetId)
+        ?.also { require(it.partnerId == principal.partnerId) { "Not allowed" } }
+        ?: error("Budget not found")
 
     private fun PartnerStore.toResponse(): PartnerStoreResponse = PartnerStoreResponse(
         id = id,

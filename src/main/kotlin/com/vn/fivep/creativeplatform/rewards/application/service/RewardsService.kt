@@ -50,7 +50,11 @@ class RewardsService(
             code = command.code,
             kind = command.kind,
             image = command.image,
-            condition = command.condition
+            condition = command.condition,
+            discountMaxAmount = command.discountMaxAmount,
+            discountPercent = command.discountPercent,
+            minBillAmount = command.minBillAmount,
+            userGuide = command.userGuide
         )
         return giftTypeRepository.save(giftType)
     }
@@ -65,7 +69,11 @@ class RewardsService(
             code = command.code,
             kind = command.kind,
             image = command.image,
-            condition = command.condition
+            condition = command.condition,
+            discountMaxAmount = command.discountMaxAmount,
+            discountPercent = command.discountPercent,
+            minBillAmount = command.minBillAmount,
+            userGuide = command.userGuide
         )
         return giftTypeRepository.save(updated)
     }
@@ -84,6 +92,7 @@ class RewardsService(
             giftTypeId = command.giftTypeId,
             name = command.name,
             source = command.source,
+            partnerId = command.partnerId,
             startAt = command.startAt,
             endAt = command.endAt,
             perUserLimit = command.perUserLimit,
@@ -110,6 +119,7 @@ class RewardsService(
             giftTypeId = command.giftTypeId,
             name = command.name,
             source = command.source,
+            partnerId = existing.partnerId ?: command.partnerId,
             startAt = command.startAt,
             endAt = command.endAt,
             perUserLimit = command.perUserLimit,

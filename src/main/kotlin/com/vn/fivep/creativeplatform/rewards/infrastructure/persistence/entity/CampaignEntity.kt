@@ -17,6 +17,8 @@ data class CampaignEntity(
     val name: String,
     @Column("source")
     val source: String,
+    @Column("partner_id")
+    val partnerId: UUID?,
     @Column("start_at")
     val startAt: Instant?,
     @Column("end_at")

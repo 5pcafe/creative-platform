@@ -18,8 +18,9 @@ class CampaignLifecycleJob(
     private val logger = LoggerFactory.getLogger(CampaignLifecycleJob::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    @Scheduled(cron = "0 */5 * * * *")
+    @Scheduled(cron = "0 */1 * * * *")
     fun transition() {
+        logger.info("update campaign status job triggered")
         scope.launch {
             val result = rewardsService.transitionScheduledCampaigns()
             val activated = result.activated.size

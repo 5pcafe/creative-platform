@@ -11,6 +11,10 @@ data class GiftType(
     val kind: GiftKind,
     val image: String? = null,
     val condition: GiftCondition,
+    val discountMaxAmount: Long? = null,
+    val discountPercent: Int? = null,
+    val minBillAmount: Long? = null,
+    val userGuide: String? = null,
     val createdAt: Instant? = null,
     val updatedAt: Instant? = null
 )

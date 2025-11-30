@@ -231,6 +231,14 @@ data class PartnerCampaignDraftEntity(
     val notes: String?,
     @Column("state")
     val state: String,
+    @Column("funding_mode")
+    val fundingMode: String,
+    @Column("budget_id")
+    val budgetId: UUID?,
+    @Column("budget_allocation_id")
+    val budgetAllocationId: UUID?,
+    @Column("budget_amount")
+    val budgetAmount: Long?,
     @Column("created_by")
     val createdBy: UUID,
     @Column("updated_by")
@@ -255,10 +263,16 @@ data class PartnerCampaignSyncEntity(
     val giftTypeId: UUID?,
     @Column("campaign_id")
     val campaignId: UUID?,
+    @Column("funding_mode")
+    val fundingMode: String,
+    @Column("budget_allocation_id")
+    val budgetAllocationId: UUID?,
     @Column("status")
     val status: String,
     @Column("last_error")
     val lastError: String?,
+    @Column("settled_at")
+    val settledAt: Instant?,
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
@@ -291,6 +305,132 @@ data class PartnerIssueRequestEntity(
     val state: String,
     @Column("issued_gift_id")
     val issuedGiftId: UUID?,
+    override val id: UUID? = null,
+    @CreatedDate
+    @ReadOnlyProperty
+    @Column("created_at")
+    override val createdAt: Instant? = null,
+    @LastModifiedDate
+    @Column("updated_at")
+    override var updatedAt: Instant? = null
+) : BaseEntity(id, createdAt, updatedAt)
+
+@Table("partner_budgets")
+data class PartnerBudgetEntity(
+    @Column("partner_id")
+    val partnerId: UUID,
+    @Column("name")
+    val name: String,
+    @Column("currency")
+    val currency: String,
+    @Column("conversion_rate_to_platform_unit")
+    val conversionRateToPlatformUnit: Double,
+    @Column("total_amount")
+    val totalAmount: Long,
+    @Column("reserved_amount")
+    val reservedAmount: Long,
+    @Column("used_amount")
+    val usedAmount: Long,
+    @Column("tags_json")
+    val tagsJson: String,
+    override val id: UUID? = null,
+    @CreatedDate
+    @ReadOnlyProperty
+    @Column("created_at")
+    override val createdAt: Instant? = null,
+    @LastModifiedDate
+    @Column("updated_at")
+    override var updatedAt: Instant? = null
+) : BaseEntity(id, createdAt, updatedAt)
+
+@Table("partner_budget_transactions")
+data class PartnerBudgetTransactionEntity(
+    @Column("partner_id")
+    val partnerId: UUID,
+    @Column("budget_id")
+    val budgetId: UUID,
+    @Column("allocation_id")
+    val allocationId: UUID?,
+    @Column("campaign_id")
+    val campaignId: UUID?,
+    @Column("budget_request_id")
+    val budgetRequestId: UUID?,
+    @Column("reason")
+    val reason: String?,
+    @Column("type")
+    val type: String,
+    @Column("amount")
+    val amount: Long,
+    @Column("currency")
+    val currency: String,
+    override val id: UUID? = null,
+    @CreatedDate
+    @ReadOnlyProperty
+    @Column("created_at")
+    override val createdAt: Instant? = null,
+    @LastModifiedDate
+    @Column("updated_at")
+    override var updatedAt: Instant? = null
+) : BaseEntity(id, createdAt, updatedAt)
+
+@Table("budget_allocations")
+data class BudgetAllocationEntity(
+    @Column("partner_id")
+    val partnerId: UUID,
+    @Column("budget_id")
+    val budgetId: UUID,
+    @Column("campaign_draft_id")
+    val campaignDraftId: UUID,
+    @Column("campaign_id")
+    val campaignId: UUID?,
+    @Column("allocated_amount")
+    val allocatedAmount: Long,
+    @Column("consumed_amount")
+    val consumedAmount: Long,
+    @Column("budget_currency")
+    val budgetCurrency: String,
+    @Column("conversion_rate_to_platform_unit")
+    val conversionRateToPlatformUnit: Double,
+    @Column("platform_total")
+    val platformTotal: Long,
+    @Column("unit_price")
+    val unitPrice: Long,
+    @Column("total_stock")
+    val totalStock: Long,
+    @Column("state")
+    val state: String,
+    override val id: UUID? = null,
+    @CreatedDate
+    @ReadOnlyProperty
+    @Column("created_at")
+    override val createdAt: Instant? = null,
+    @LastModifiedDate
+    @Column("updated_at")
+    override var updatedAt: Instant? = null
+) : BaseEntity(id, createdAt, updatedAt)
+
+@Table("partner_budget_requests")
+data class PartnerBudgetRequestEntity(
+    @Column("partner_id")
+    val partnerId: UUID,
+    @Column("budget_id")
+    val budgetId: UUID?,
+    @Column("budget_name")
+    val budgetName: String?,
+    @Column("requested_amount")
+    val requestedAmount: Long,
+    @Column("currency")
+    val currency: String,
+    @Column("purpose")
+    val purpose: String?,
+    @Column("rejection_reason")
+    val rejectionReason: String?,
+    @Column("state")
+    val state: String,
+    @Column("reviewer_id")
+    val reviewerId: UUID?,
+    @Column("reviewed_at")
+    val reviewedAt: Instant?,
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty

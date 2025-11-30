@@ -13,7 +13,11 @@ data class PartnerGiftTemplate(
     val code: String,
     val kind: GiftKind,
     val image: String?,
-    val condition: GiftCondition
+    val condition: GiftCondition,
+    val discountMaxAmount: Long? = null,
+    val discountPercent: Int? = null,
+    val minBillAmount: Long? = null,
+    val userGuide: String? = null
 )
 
 data class PartnerCampaignTemplate(

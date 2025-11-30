@@ -15,13 +15,18 @@ data class GiftTypeCommand(
     val code: String,
     val kind: GiftKind,
     val image: String?,
-    val condition: GiftCondition
+    val condition: GiftCondition,
+    val discountMaxAmount: Long? = null,
+    val discountPercent: Int? = null,
+    val minBillAmount: Long? = null,
+    val userGuide: String? = null
 )
 
 data class CampaignCommand(
     val giftTypeId: UUID,
     val name: String,
     val source: CampaignSource,
+    val partnerId: UUID? = null,
     val startAt: Instant?,
     val endAt: Instant?,
     val perUserLimit: Int?,

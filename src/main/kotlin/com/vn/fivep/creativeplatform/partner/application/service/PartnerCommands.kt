@@ -1,10 +1,12 @@
 package com.vn.fivep.creativeplatform.partner.application.service
 
+import com.vn.fivep.creativeplatform.partner.domain.model.CampaignFundingMode
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCapabilityFlag
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignTemplate
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerGiftTemplate
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaffRole
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStatus
+import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
@@ -75,7 +77,10 @@ data class CampaignDraftCommand(
     val storeIds: Set<UUID>,
     val giftTemplate: PartnerGiftTemplate,
     val campaignTemplate: PartnerCampaignTemplate,
-    val notes: String?
+    val notes: String?,
+    val fundingMode: CampaignFundingMode,
+    val budgetId: UUID? = null,
+    val budgetAmount: Long? = null
 )
 
 data class BillIngestionCommand(
@@ -97,4 +102,44 @@ data class IssueGiftCommand(
     val billId: UUID?,
     val billAmount: Long?,
     val issueByPoints: Boolean
+)
+
+data class CreateBudgetRequestCommand(
+    val partnerId: UUID,
+    val budgetId: UUID?,
+    val budgetName: String?,
+    val requestedAmount: Long,
+    val currency: String,
+    val purpose: String?
+)
+
+data class ApproveBudgetRequestCommand(
+    val requestId: UUID,
+    val reviewerId: UUID,
+    val budgetName: String? = null,
+    val conversionRateToPlatformUnit: BigDecimal? = null,
+    val tags: Set<String> = emptySet()
+)
+
+data class RejectBudgetRequestCommand(
+    val requestId: UUID,
+    val reviewerId: UUID,
+    val reason: String?
+)
+
+data class CreatePartnerBudgetCommand(
+    val partnerId: UUID,
+    val name: String,
+    val currency: String = "VND",
+    val conversionRateToPlatformUnit: BigDecimal = BigDecimal("0.001"),
+    val initialAmount: Long,
+    val tags: Set<String> = emptySet(),
+    val budgetRequestId: UUID? = null
+)
+
+data class TopUpPartnerBudgetCommand(
+    val budgetId: UUID,
+    val amount: Long,
+    val budgetRequestId: UUID? = null,
+    val reason: String? = null
 )

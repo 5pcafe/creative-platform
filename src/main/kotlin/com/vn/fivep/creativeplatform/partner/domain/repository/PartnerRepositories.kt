@@ -1,6 +1,6 @@
 package com.vn.fivep.creativeplatform.partner.domain.repository
 
-import com.vn.fivep.creativeplatform.partner.domain.model.Partner
+import com.vn.fivep.creativeplatform.partner.domain.model.BudgetAllocation
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBillReceipt
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBillState
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignDraft
@@ -9,9 +9,14 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignSync
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCapability
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerIssueRequest
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerIssueState
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudget
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetRequest
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetRequestState
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetTransaction
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointPolicy
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransaction
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransactionState
+import com.vn.fivep.creativeplatform.partner.domain.model.Partner
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaff
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStatus
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStore
@@ -119,7 +124,39 @@ interface PartnerCampaignDraftRepository {
 interface PartnerCampaignSyncRepository {
     suspend fun save(sync: PartnerCampaignSync): PartnerCampaignSync
     suspend fun findByDraftId(draftId: UUID): PartnerCampaignSync?
+    suspend fun findByCampaignId(campaignId: UUID): PartnerCampaignSync?
     fun findFailed(): Flow<PartnerCampaignSync>
+}
+
+interface PartnerBudgetRepository {
+    suspend fun save(budget: PartnerBudget): PartnerBudget
+    suspend fun findById(id: UUID): PartnerBudget?
+    suspend fun listByPartner(partnerId: UUID): List<PartnerBudget>
+}
+
+interface PartnerBudgetTransactionRepository {
+    suspend fun save(transaction: PartnerBudgetTransaction): PartnerBudgetTransaction
+    suspend fun findByAllocationId(allocationId: UUID): List<PartnerBudgetTransaction>
+    suspend fun searchByBudget(budgetId: UUID, page: Int, size: Int): PagedResult<PartnerBudgetTransaction>
+}
+
+interface BudgetAllocationRepository {
+    suspend fun save(allocation: BudgetAllocation): BudgetAllocation
+    suspend fun findById(id: UUID): BudgetAllocation?
+    suspend fun findActiveByCampaign(campaignId: UUID): BudgetAllocation?
+    fun findActive(): Flow<BudgetAllocation>
+    suspend fun search(budgetId: UUID?, partnerId: UUID?, page: Int, size: Int): PagedResult<BudgetAllocation>
+}
+
+interface PartnerBudgetRequestRepository {
+    suspend fun save(request: PartnerBudgetRequest): PartnerBudgetRequest
+    suspend fun findById(id: UUID): PartnerBudgetRequest?
+    suspend fun search(
+        partnerId: UUID?,
+        state: PartnerBudgetRequestState?,
+        page: Int,
+        size: Int
+    ): PagedResult<PartnerBudgetRequest>
 }
 
 interface PartnerIssueRequestRepository {

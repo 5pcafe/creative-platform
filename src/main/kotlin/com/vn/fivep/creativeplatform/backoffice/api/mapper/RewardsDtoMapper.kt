@@ -50,7 +50,11 @@ fun GiftTypeRequest.toCommand(): GiftTypeCommand =
         code = code,
         kind = kind,
         image = image,
-        condition = condition.toDomain()
+        condition = condition.toDomain(),
+        discountMaxAmount = discountMaxAmount,
+        discountPercent = discountPercent,
+        minBillAmount = minBillAmount,
+        userGuide = userGuide
     )
 
 fun GiftType.toResponse(): GiftTypeResponse =
@@ -62,6 +66,10 @@ fun GiftType.toResponse(): GiftTypeResponse =
         kind = kind,
         image = image,
         condition = condition.toDto(),
+        discountMaxAmount = discountMaxAmount,
+        discountPercent = discountPercent,
+        minBillAmount = minBillAmount,
+        userGuide = userGuide,
         updatedAt = updatedAt
     )
 
@@ -70,6 +78,7 @@ fun CampaignRequest.toCommand(): CampaignCommand =
         giftTypeId = giftTypeId,
         name = name,
         source = source,
+        partnerId = partnerId,
         startAt = startAt,
         endAt = endAt,
         perUserLimit = perUserLimit,
@@ -86,6 +95,7 @@ fun Campaign.toResponse(): CampaignResponse =
         giftTypeId = giftTypeId,
         name = name,
         source = source,
+        partnerId = partnerId,
         startAt = startAt,
         endAt = endAt,
         perUserLimit = perUserLimit,

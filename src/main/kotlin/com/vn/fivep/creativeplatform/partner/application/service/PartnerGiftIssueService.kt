@@ -1,9 +1,11 @@
 package com.vn.fivep.creativeplatform.partner.application.service
 
+import com.vn.fivep.creativeplatform.partner.domain.model.CampaignFundingMode
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerIssueRequest
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerIssueState
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerIssueType
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerIssueRequestRepository
+import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerCampaignSyncRepository
 import com.vn.fivep.creativeplatform.rewards.application.service.IssueByPointsCommand
 import com.vn.fivep.creativeplatform.rewards.application.service.IssueByPointsSagaService
 import com.vn.fivep.creativeplatform.rewards.application.service.RewardsService
@@ -14,7 +16,8 @@ import org.springframework.transaction.annotation.Transactional
 class PartnerGiftIssueService(
     private val issueByPointsSagaService: IssueByPointsSagaService,
     private val partnerIssueRequestRepository: PartnerIssueRequestRepository,
-    private val rewardsService: RewardsService
+    private val rewardsService: RewardsService,
+    private val partnerCampaignSyncRepository: PartnerCampaignSyncRepository
 ) {
 
     @Transactional
@@ -32,7 +35,11 @@ class PartnerGiftIssueService(
         )
         request = partnerIssueRequestRepository.save(request)
 
-        val issuedGift = if (command.issueByPoints) {
+        val fundingMode = partnerCampaignSyncRepository.findByCampaignId(command.campaignId)
+            ?.fundingMode ?: CampaignFundingMode.PLATFORM_POINTS
+        val issueByPoints = command.issueByPoints && fundingMode == CampaignFundingMode.PLATFORM_POINTS
+
+        val issuedGift = if (issueByPoints) {
             issueByPointsSagaService.issueByPoints(
                 IssueByPointsCommand(
                     userId = command.userId,

@@ -1,11 +1,15 @@
 package com.vn.fivep.creativeplatform.partner.infrastructure.persistence.repository
 
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.BudgetAllocationEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBillReceiptEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCampaignDraftEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCampaignSyncEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCapabilityEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerIssueRequestEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBudgetEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBudgetRequestEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBudgetTransactionEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerPointPolicyEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerPointTransactionEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerStaffEntity
@@ -237,6 +241,9 @@ interface PartnerCampaignSyncR2dbcRepository : CoroutineCrudRepository<PartnerCa
     @Query("select * from partner_campaign_sync where draft_id = :draftId limit 1")
     suspend fun findByDraftId(draftId: UUID): PartnerCampaignSyncEntity?
 
+    @Query("select * from partner_campaign_sync where campaign_id = :campaignId limit 1")
+    suspend fun findByCampaignId(campaignId: UUID): PartnerCampaignSyncEntity?
+
     @Query("select * from partner_campaign_sync where status = 'SYNC_FAILED'")
     fun findFailed(): Flow<PartnerCampaignSyncEntity>
 }
@@ -270,6 +277,89 @@ interface PartnerIssueRequestR2dbcRepository : CoroutineCrudRepository<PartnerIs
         """
     )
     suspend fun countSearch(partnerId: UUID?, storeId: UUID?, state: String?): Long
+}
+
+interface PartnerBudgetR2dbcRepository : CoroutineCrudRepository<PartnerBudgetEntity, UUID> {
+
+    @Query("select * from partner_budgets where partner_id = :partnerId order by created_at desc")
+    suspend fun listByPartner(partnerId: UUID): List<PartnerBudgetEntity>
+}
+
+interface PartnerBudgetTransactionR2dbcRepository : CoroutineCrudRepository<PartnerBudgetTransactionEntity, UUID> {
+
+    @Query(
+        """
+        select * from partner_budget_transactions
+        where allocation_id = :allocationId
+        order by created_at asc
+        """
+    )
+    suspend fun findByAllocationId(allocationId: UUID): List<PartnerBudgetTransactionEntity>
+
+    @Query(
+        """
+        select * from partner_budget_transactions
+        where budget_id = :budgetId
+        order by created_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun searchByBudget(budgetId: UUID, limit: Int, offset: Int): Flow<PartnerBudgetTransactionEntity>
+
+    @Query("select count(*) from partner_budget_transactions where budget_id = :budgetId")
+    suspend fun countByBudget(budgetId: UUID): Long
+}
+
+interface BudgetAllocationR2dbcRepository : CoroutineCrudRepository<BudgetAllocationEntity, UUID> {
+
+    @Query("select * from budget_allocations where campaign_id = :campaignId and state = 'ACTIVE' limit 1")
+    suspend fun findActiveByCampaign(campaignId: UUID): BudgetAllocationEntity?
+
+    @Query("select * from budget_allocations where state = 'ACTIVE'")
+    fun findActive(): Flow<BudgetAllocationEntity>
+
+    @Query(
+        """
+        select * from budget_allocations
+        where (:budgetId is null or budget_id = :budgetId)
+          and (:partnerId is null or partner_id = :partnerId)
+        order by created_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun search(budgetId: UUID?, partnerId: UUID?, limit: Int, offset: Int): Flow<BudgetAllocationEntity>
+
+    @Query(
+        """
+        select count(*) from budget_allocations
+        where (:budgetId is null or budget_id = :budgetId)
+          and (:partnerId is null or partner_id = :partnerId)
+        """
+    )
+    suspend fun countSearch(budgetId: UUID?, partnerId: UUID?): Long
+}
+
+interface PartnerBudgetRequestR2dbcRepository : CoroutineCrudRepository<PartnerBudgetRequestEntity, UUID> {
+
+    @Query(
+        """
+        select * from partner_budget_requests
+        where (:partnerId is null or partner_id = :partnerId)
+          and (:state is null or state = :state)
+        order by created_at desc
+        limit :limit offset :offset
+        """
+    )
+    fun search(partnerId: UUID?, state: String?, limit: Int, offset: Int): Flow<PartnerBudgetRequestEntity>
+
+    @Query(
+        """
+        select count(*) from partner_budget_requests
+        where (:partnerId is null or partner_id = :partnerId)
+          and (:state is null or state = :state)
+        """
+    )
+    suspend fun countSearch(partnerId: UUID?, state: String?): Long
 }
 
 data class PartnerDailyAmountRow(

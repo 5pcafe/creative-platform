@@ -3,6 +3,9 @@ package com.vn.fivep.creativeplatform.partner.infrastructure.persistence.mapper
 import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.vn.fivep.creativeplatform.partner.domain.model.BudgetAllocation
+import com.vn.fivep.creativeplatform.partner.domain.model.BudgetAllocationState
+import com.vn.fivep.creativeplatform.partner.domain.model.CampaignFundingMode
 import com.vn.fivep.creativeplatform.partner.domain.model.Partner
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBillReceipt
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBillState
@@ -13,6 +16,11 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignSyncSta
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignTemplate
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCapability
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCapabilityFlag
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudget
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetRequest
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetRequestState
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetTransaction
+import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetTransactionType
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerGiftTemplate
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerIssueRequest
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerIssueState
@@ -28,16 +36,21 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaffStatus
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStatus
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStore
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStoreStatus
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.BudgetAllocationEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBillReceiptEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCampaignDraftEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCampaignSyncEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerCapabilityEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerIssueRequestEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBudgetEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBudgetRequestEntity
+import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerBudgetTransactionEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerPointPolicyEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerPointTransactionEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerStaffEntity
 import com.vn.fivep.creativeplatform.partner.infrastructure.persistence.entity.PartnerStoreEntity
+import java.math.BigDecimal
 import java.util.UUID
 
 object PartnerPersistenceMapper {
@@ -289,6 +302,10 @@ object PartnerPersistenceMapper {
             campaignTemplate = mapper.writeValueAsString(draft.campaignTemplate),
             notes = draft.notes,
             state = draft.state.name,
+            fundingMode = draft.fundingMode.name,
+            budgetId = draft.budgetId,
+            budgetAllocationId = draft.budgetAllocationId,
+            budgetAmount = draft.budgetAmount,
             createdBy = draft.createdBy,
             updatedBy = draft.updatedBy,
             createdAt = draft.createdAt,
@@ -304,6 +321,10 @@ object PartnerPersistenceMapper {
             campaignTemplate = mapper.readValue(entity.campaignTemplate, campaignTemplateType),
             notes = entity.notes,
             state = PartnerCampaignDraftState.valueOf(entity.state),
+            fundingMode = CampaignFundingMode.valueOf(entity.fundingMode),
+            budgetId = entity.budgetId,
+            budgetAllocationId = entity.budgetAllocationId,
+            budgetAmount = entity.budgetAmount,
             createdBy = entity.createdBy,
             updatedBy = entity.updatedBy,
             createdAt = entity.createdAt,
@@ -317,8 +338,11 @@ object PartnerPersistenceMapper {
             partnerId = sync.partnerId,
             giftTypeId = sync.giftTypeId,
             campaignId = sync.campaignId,
+            fundingMode = sync.fundingMode.name,
+            budgetAllocationId = sync.budgetAllocationId,
             status = sync.status.name,
             lastError = sync.lastError,
+            settledAt = sync.settledAt,
             createdAt = sync.createdAt,
             updatedAt = sync.updatedAt
         )
@@ -330,8 +354,11 @@ object PartnerPersistenceMapper {
             partnerId = entity.partnerId,
             giftTypeId = entity.giftTypeId,
             campaignId = entity.campaignId,
+            fundingMode = CampaignFundingMode.valueOf(entity.fundingMode),
+            budgetAllocationId = entity.budgetAllocationId,
             status = PartnerCampaignSyncStatus.valueOf(entity.status),
             lastError = entity.lastError,
+            settledAt = entity.settledAt,
             createdAt = entity.createdAt,
             updatedAt = entity.updatedAt
         )
@@ -366,6 +393,140 @@ object PartnerPersistenceMapper {
             type = PartnerIssueType.valueOf(entity.issueType),
             state = PartnerIssueState.valueOf(entity.state),
             issuedGiftId = entity.issuedGiftId,
+            createdAt = entity.createdAt,
+            updatedAt = entity.updatedAt
+        )
+
+    fun toEntity(budget: PartnerBudget): PartnerBudgetEntity =
+        PartnerBudgetEntity(
+            id = budget.id,
+            partnerId = budget.partnerId,
+            name = budget.name,
+            currency = budget.currency,
+            conversionRateToPlatformUnit = budget.conversionRateToPlatformUnit.toDouble(),
+            totalAmount = budget.totalAmount,
+            reservedAmount = budget.reservedAmount,
+            usedAmount = budget.usedAmount,
+            tagsJson = mapper.writeValueAsString(budget.tags),
+            createdAt = budget.createdAt,
+            updatedAt = budget.updatedAt
+        )
+
+    fun toDomain(entity: PartnerBudgetEntity): PartnerBudget =
+        PartnerBudget(
+            id = entity.id,
+            partnerId = entity.partnerId,
+            name = entity.name,
+            currency = entity.currency,
+            conversionRateToPlatformUnit = BigDecimal.valueOf(entity.conversionRateToPlatformUnit),
+            totalAmount = entity.totalAmount,
+            reservedAmount = entity.reservedAmount,
+            usedAmount = entity.usedAmount,
+            tags = read(entity.tagsJson, stringSetType, emptySet()),
+            createdAt = entity.createdAt,
+            updatedAt = entity.updatedAt
+        )
+
+    fun toEntity(transaction: PartnerBudgetTransaction): PartnerBudgetTransactionEntity =
+        PartnerBudgetTransactionEntity(
+            id = transaction.id,
+            partnerId = transaction.partnerId,
+            budgetId = transaction.budgetId,
+            allocationId = transaction.allocationId,
+            campaignId = transaction.campaignId,
+            budgetRequestId = transaction.budgetRequestId,
+            reason = transaction.reason,
+            type = transaction.type.name,
+            amount = transaction.amount,
+            currency = transaction.currency,
+            createdAt = transaction.createdAt,
+            updatedAt = transaction.updatedAt
+        )
+
+    fun toDomain(entity: PartnerBudgetTransactionEntity): PartnerBudgetTransaction =
+        PartnerBudgetTransaction(
+            id = entity.id,
+            partnerId = entity.partnerId,
+            budgetId = entity.budgetId,
+            allocationId = entity.allocationId,
+            campaignId = entity.campaignId,
+            budgetRequestId = entity.budgetRequestId,
+            reason = entity.reason,
+            type = PartnerBudgetTransactionType.valueOf(entity.type),
+            amount = entity.amount,
+            currency = entity.currency,
+            createdAt = entity.createdAt,
+            updatedAt = entity.updatedAt
+        )
+
+    fun toEntity(allocation: BudgetAllocation): BudgetAllocationEntity =
+        BudgetAllocationEntity(
+            id = allocation.id,
+            partnerId = allocation.partnerId,
+            budgetId = allocation.budgetId,
+            campaignDraftId = allocation.campaignDraftId,
+            campaignId = allocation.campaignId,
+            allocatedAmount = allocation.allocatedAmount,
+            consumedAmount = allocation.consumedAmount,
+            budgetCurrency = allocation.budgetCurrency,
+            conversionRateToPlatformUnit = allocation.conversionRateToPlatformUnit.toDouble(),
+            platformTotal = allocation.platformTotal,
+            unitPrice = allocation.unitPrice,
+            totalStock = allocation.totalStock,
+            state = allocation.state.name,
+            createdAt = allocation.createdAt,
+            updatedAt = allocation.updatedAt
+        )
+
+    fun toDomain(entity: BudgetAllocationEntity): BudgetAllocation =
+        BudgetAllocation(
+            id = entity.id,
+            partnerId = entity.partnerId,
+            budgetId = entity.budgetId,
+            campaignDraftId = entity.campaignDraftId,
+            campaignId = entity.campaignId,
+            allocatedAmount = entity.allocatedAmount,
+            consumedAmount = entity.consumedAmount,
+            budgetCurrency = entity.budgetCurrency,
+            conversionRateToPlatformUnit = BigDecimal.valueOf(entity.conversionRateToPlatformUnit),
+            platformTotal = entity.platformTotal,
+            unitPrice = entity.unitPrice,
+            totalStock = entity.totalStock,
+            state = BudgetAllocationState.valueOf(entity.state),
+            createdAt = entity.createdAt,
+            updatedAt = entity.updatedAt
+        )
+
+    fun toEntity(request: PartnerBudgetRequest): PartnerBudgetRequestEntity =
+        PartnerBudgetRequestEntity(
+            id = request.id,
+            partnerId = request.partnerId,
+            budgetId = request.budgetId,
+            budgetName = request.budgetName,
+            requestedAmount = request.requestedAmount,
+            currency = request.currency,
+            purpose = request.purpose,
+            rejectionReason = request.rejectionReason,
+            state = request.state.name,
+            reviewerId = request.reviewerId,
+            reviewedAt = request.reviewedAt,
+            createdAt = request.createdAt,
+            updatedAt = request.updatedAt
+        )
+
+    fun toDomain(entity: PartnerBudgetRequestEntity): PartnerBudgetRequest =
+        PartnerBudgetRequest(
+            id = entity.id,
+            partnerId = entity.partnerId,
+            budgetId = entity.budgetId,
+            budgetName = entity.budgetName,
+            requestedAmount = entity.requestedAmount,
+            currency = entity.currency,
+            purpose = entity.purpose,
+            rejectionReason = entity.rejectionReason,
+            state = PartnerBudgetRequestState.valueOf(entity.state),
+            reviewerId = entity.reviewerId,
+            reviewedAt = entity.reviewedAt,
             createdAt = entity.createdAt,
             updatedAt = entity.updatedAt
         )

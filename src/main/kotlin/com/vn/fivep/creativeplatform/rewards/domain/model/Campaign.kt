@@ -8,6 +8,7 @@ data class Campaign(
     val giftTypeId: UUID,
     val name: String,
     val source: CampaignSource,
+    val partnerId: UUID? = null,
     val startAt: Instant?,
     val endAt: Instant?,
     val perUserLimit: Int?,

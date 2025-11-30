@@ -10,6 +10,11 @@ enum class PartnerCampaignDraftState {
     REJECTED
 }
 
+enum class CampaignFundingMode {
+    PLATFORM_POINTS,
+    PARTNER_BUDGET
+}
+
 data class PartnerCampaignDraft(
     val id: UUID? = null,
     val partnerId: UUID,
@@ -17,6 +22,10 @@ data class PartnerCampaignDraft(
     val giftTemplate: PartnerGiftTemplate,
     val campaignTemplate: PartnerCampaignTemplate,
     val notes: String? = null,
+    val fundingMode: CampaignFundingMode = CampaignFundingMode.PLATFORM_POINTS,
+    val budgetId: UUID? = null,
+    val budgetAllocationId: UUID? = null,
+    val budgetAmount: Long? = null,
     val state: PartnerCampaignDraftState = PartnerCampaignDraftState.DRAFT,
     val createdBy: UUID,
     val updatedBy: UUID,
@@ -52,8 +61,11 @@ data class PartnerCampaignSync(
     val partnerId: UUID,
     val giftTypeId: UUID? = null,
     val campaignId: UUID? = null,
+    val fundingMode: CampaignFundingMode = CampaignFundingMode.PLATFORM_POINTS,
+    val budgetAllocationId: UUID? = null,
     val status: PartnerCampaignSyncStatus = PartnerCampaignSyncStatus.SYNC_PENDING,
     val lastError: String? = null,
+    val settledAt: Instant? = null,
     val createdAt: Instant? = null,
     val updatedAt: Instant? = null
 ) {
