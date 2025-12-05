@@ -22,7 +22,6 @@ import org.slf4j.LoggerFactory
 class SubmissionService(
     private val submissionRepository: SubmissionRepository,
     private val questionSetRepository: QuestionSetRepository,
-    private val evaluationAppService: EvaluationAppService,
     private val publisher: ApplicationEventPublisher,
 ) {
 
@@ -68,12 +67,6 @@ class SubmissionService(
                 answers,
                 saved.submittedAt ?: error("Missing submittedAt")
             )
-        )
-
-        evaluationAppService.evaluate(
-            attemptId,
-            questionSet.id ?: error("Question set id missing"),
-            answers
         )
     }
 

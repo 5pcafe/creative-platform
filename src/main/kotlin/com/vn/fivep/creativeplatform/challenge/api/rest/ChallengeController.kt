@@ -132,9 +132,10 @@ class ChallengeController(
         @PathVariable attemptId: UUID
     ): ResponseEntity<Any> {
         val cached = EvaluationResultCache.get(attemptId)
-        return if (cached != null)
+        return if (cached != null) {
+            EvaluationResultCache.remove(attemptId)
             ResponseEntity.ok(cached)
-        else
+        } else
             ResponseEntity.status(HttpStatus.ACCEPTED).body(mapOf("status" to "processing"))
     }
 

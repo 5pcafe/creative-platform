@@ -80,10 +80,27 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,modulith
+        include: health,info,metrics,modulith,prometheus
+
   endpoint:
     health:
       show-details: always
+
+  metrics:
+    tags:
+      application: 5p-creative-platform
+    enable:
+      all: true
+    distribution:
+      percentiles-histogram:
+        all: true
+      percentiles:
+        all: 0.5,0.95,0.99
+
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 springdoc:
   api-docs:
     enabled: true
