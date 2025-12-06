@@ -43,6 +43,11 @@ class CampaignRepositoryImpl(
         )
     }
 
+    override suspend fun findAllActive(now: Instant): List<Campaign> =
+        campaignR2dbcRepository.findAllActive(now)
+            .map(CampaignMapper::toDomain)
+            .toList()
+
     override suspend fun findActiveById(id: UUID, now: Instant): Campaign? =
         campaignR2dbcRepository.findActiveById(id, now)?.let(CampaignMapper::toDomain)
 

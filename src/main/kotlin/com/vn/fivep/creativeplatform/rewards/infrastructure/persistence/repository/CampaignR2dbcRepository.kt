@@ -18,6 +18,17 @@ interface CampaignR2dbcRepository : CoroutineCrudRepository<CampaignEntity, UUID
     @Query(
         """
         select * from campaigns
+        where status = 'ACTIVE'
+          and (start_at is null or start_at <= :now)
+          and (end_at is null or end_at >= :now)
+        order by updated_at desc
+        """
+    )
+    fun findAllActive(now: Instant): Flow<CampaignEntity>
+
+    @Query(
+        """
+        select * from campaigns
         where id = :id
           and status = 'ACTIVE'
           and (start_at is null or start_at <= :now)

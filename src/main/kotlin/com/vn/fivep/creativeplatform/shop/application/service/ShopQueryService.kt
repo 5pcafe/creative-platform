@@ -25,8 +25,18 @@ class ShopQueryService(
         val pagedBlocks = shopBlockRepository.findPaged(safePage, pageSize)
         val now = Instant.now()
         val activeBlocks = pagedBlocks.items.filter { it.isVisible(now) }
+        if (activeBlocks.isEmpty()) {
+            return PagedResult(
+                items = emptyList(),
+                total = 0L,
+                page = safePage,
+                size = pageSize
+            )
+        }
+
+        val rewardPool = shopRewardService.loadActiveRewards()
         val blockWithItems = activeBlocks.map { block ->
-            val items = shopRewardService.resolveItems(block).take(previewSize)
+            val items = shopRewardService.filterItemsByBlock(block, rewardPool).take(previewSize)
             ShopBlockWithItems(block, items)
         }
         return PagedResult(
@@ -39,7 +49,8 @@ class ShopQueryService(
 
     suspend fun getBlockDetail(blockId: UUID, page: Int, size: Int): ShopBlockDetail {
         val block = shopBlockRepository.findById(blockId) ?: error("Block not found")
-        val allItems = shopRewardService.resolveItems(block)
+        val rewardPool = shopRewardService.loadActiveRewards()
+        val allItems = shopRewardService.filterItemsByBlock(block, rewardPool)
         val total = allItems.size.toLong()
         val pageSize = size.coerceAtLeast(1)
         val safePage = page.coerceAtLeast(0)

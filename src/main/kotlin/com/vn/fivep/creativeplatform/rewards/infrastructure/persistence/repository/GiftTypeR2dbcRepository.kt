@@ -15,4 +15,7 @@ interface GiftTypeR2dbcRepository : CoroutineCrudRepository<GiftTypeEntity, UUID
 
     @Query("select count(*) from gift_types")
     suspend fun countAll(): Long
+
+    @Query("select * from gift_types where id in (:ids)")
+    fun findAllByIds(ids: Collection<UUID>): Flow<GiftTypeEntity>
 }
