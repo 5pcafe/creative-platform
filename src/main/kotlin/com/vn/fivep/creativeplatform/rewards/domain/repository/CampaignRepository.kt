@@ -10,6 +10,7 @@ interface CampaignRepository {
     suspend fun save(campaign: Campaign): Campaign
     suspend fun findById(id: UUID): Campaign?
     suspend fun list(page: Int, size: Int): PagedResult<Campaign>
+    suspend fun listByPartner(partnerId: UUID, page: Int, size: Int): PagedResult<Campaign>
     suspend fun findAllActive(now: Instant): List<Campaign>
     suspend fun findActiveById(id: UUID, now: Instant): Campaign?
     fun findStartingBefore(now: Instant): Flow<Campaign>

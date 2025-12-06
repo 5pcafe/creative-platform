@@ -6,6 +6,8 @@ import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftDetailResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.CreateBudgetRequestDto
 import com.vn.fivep.creativeplatform.partner.api.dto.IssueGiftRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerCampaignDetailResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerCampaignResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerMetricsResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerPointTransactionResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerProfileResponse
@@ -25,6 +27,8 @@ import com.vn.fivep.creativeplatform.partner.api.dto.toDetailResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.toDomainCampaign
 import com.vn.fivep.creativeplatform.partner.api.dto.toDomainGift
 import com.vn.fivep.creativeplatform.partner.api.dto.toResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.toPartnerCampaignDetailResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.toPartnerCampaignResponse
 import com.vn.fivep.creativeplatform.partner.application.security.PartnerPermissionService
 import com.vn.fivep.creativeplatform.partner.application.security.PartnerPrincipal
 import com.vn.fivep.creativeplatform.partner.application.service.BillIngestionCommand
@@ -387,6 +391,23 @@ class PartnerPortalController(
         val principal = currentPrincipal()
         val draft = partnerCampaignService.submitDraft(draftId, principal)
         return draft.toResponse()
+    }
+
+    @GetMapping("/campaigns")
+    suspend fun listCampaigns(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+    ): PagedResult<PartnerCampaignResponse> {
+        val principal = currentPrincipal()
+        return partnerCampaignService.listCampaigns(principal.partnerId, page, size)
+            .mapItems { it.toPartnerCampaignResponse() }
+    }
+
+    @GetMapping("/campaigns/{campaignId}")
+    suspend fun getCampaign(@PathVariable campaignId: UUID): PartnerCampaignDetailResponse {
+        val principal = currentPrincipal()
+        val campaign = partnerCampaignService.getCampaign(principal.partnerId, campaignId)
+        return campaign.toPartnerCampaignDetailResponse()
     }
 
     @PostMapping("/bills")

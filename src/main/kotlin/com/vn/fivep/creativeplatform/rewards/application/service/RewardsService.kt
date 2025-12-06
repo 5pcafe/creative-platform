@@ -81,8 +81,17 @@ class RewardsService(
     suspend fun listCampaigns(page: Int, size: Int): PagedResult<Campaign> =
         campaignRepository.list(page, size)
 
+    suspend fun listCampaignsByPartner(partnerId: UUID, page: Int, size: Int): PagedResult<Campaign> =
+        campaignRepository.listByPartner(partnerId, page, size)
+
     suspend fun getCampaign(id: UUID): Campaign =
         campaignRepository.findById(id) ?: error("Campaign not found")
+
+    suspend fun getCampaignForPartner(partnerId: UUID, campaignId: UUID): Campaign {
+        val campaign = campaignRepository.findById(campaignId) ?: error("Campaign not found")
+        require(campaign.partnerId == partnerId) { "Campaign does not belong to partner" }
+        return campaign
+    }
 
     @Transactional
     suspend fun createCampaign(command: CampaignCommand): Campaign {

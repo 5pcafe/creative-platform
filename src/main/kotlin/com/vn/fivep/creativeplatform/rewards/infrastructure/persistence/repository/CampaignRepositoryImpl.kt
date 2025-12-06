@@ -43,6 +43,20 @@ class CampaignRepositoryImpl(
         )
     }
 
+    override suspend fun listByPartner(partnerId: UUID, page: Int, size: Int): PagedResult<Campaign> {
+        val offset = page.coerceAtLeast(0) * size.coerceAtLeast(1)
+        val items = campaignR2dbcRepository.findPagedByPartner(partnerId, size, offset)
+            .map(CampaignMapper::toDomain)
+            .toList()
+        val total = campaignR2dbcRepository.countByPartner(partnerId)
+        return PagedResult(
+            items = items,
+            total = total,
+            page = page,
+            size = size
+        )
+    }
+
     override suspend fun findAllActive(now: Instant): List<Campaign> =
         campaignR2dbcRepository.findAllActive(now)
             .map(CampaignMapper::toDomain)

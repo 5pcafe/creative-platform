@@ -17,6 +17,7 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransactio
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaffRole
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStatus
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStoreStatus
+import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignSource
 import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
@@ -297,6 +298,39 @@ data class CampaignDraftDetailResponse(
     val updatedAt: Instant?
 )
 
+data class PartnerCampaignResponse(
+    val id: UUID,
+    val partnerId: UUID?,
+    val name: String,
+    val status: CampaignStatus,
+    val startAt: Instant?,
+    val endAt: Instant?,
+    val perUserLimit: Int?,
+    val totalStock: Long?,
+    val totalClaimed: Long,
+    val price: Long,
+    val updatedAt: Instant?
+)
+
+data class PartnerCampaignDetailResponse(
+    val id: UUID,
+    val partnerId: UUID?,
+    val giftTypeId: UUID,
+    val name: String,
+    val source: CampaignSource,
+    val status: CampaignStatus,
+    val startAt: Instant?,
+    val endAt: Instant?,
+    val perUserLimit: Int?,
+    val totalStock: Long?,
+    val totalClaimed: Long,
+    val price: Long,
+    val giftExpiryType: GiftExpiryType?,
+    val giftExpiryValue: Long?,
+    val createdAt: Instant?,
+    val updatedAt: Instant?
+)
+
 fun PartnerCampaignDraft.toResponse(): CampaignDraftResponse =
     CampaignDraftResponse(
         id = id,
@@ -328,6 +362,41 @@ fun PartnerCampaignDraft.toDetailResponse(): CampaignDraftDetailResponse =
         budgetAmount = budgetAmount,
         createdBy = createdBy,
         updatedBy = updatedBy,
+        createdAt = createdAt,
+        updatedAt = updatedAt
+    )
+
+fun Campaign.toPartnerCampaignResponse(): PartnerCampaignResponse =
+    PartnerCampaignResponse(
+        id = id ?: error("Campaign missing id"),
+        partnerId = partnerId,
+        name = name,
+        status = status,
+        startAt = startAt,
+        endAt = endAt,
+        perUserLimit = perUserLimit,
+        totalStock = totalStock,
+        totalClaimed = totalClaimed,
+        price = price,
+        updatedAt = updatedAt
+    )
+
+fun Campaign.toPartnerCampaignDetailResponse(): PartnerCampaignDetailResponse =
+    PartnerCampaignDetailResponse(
+        id = id ?: error("Campaign missing id"),
+        partnerId = partnerId,
+        giftTypeId = giftTypeId,
+        name = name,
+        source = source,
+        status = status,
+        startAt = startAt,
+        endAt = endAt,
+        perUserLimit = perUserLimit,
+        totalStock = totalStock,
+        totalClaimed = totalClaimed,
+        price = price,
+        giftExpiryType = giftExpiryType,
+        giftExpiryValue = giftExpiryValue,
         createdAt = createdAt,
         updatedAt = updatedAt
     )

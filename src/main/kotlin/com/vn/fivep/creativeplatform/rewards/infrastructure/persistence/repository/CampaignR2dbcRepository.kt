@@ -12,8 +12,14 @@ interface CampaignR2dbcRepository : CoroutineCrudRepository<CampaignEntity, UUID
     @Query("select * from campaigns order by updated_at desc limit :limit offset :offset")
     fun findPaged(limit: Int, offset: Int): Flow<CampaignEntity>
 
+    @Query("select * from campaigns where partner_id = :partnerId order by updated_at desc limit :limit offset :offset")
+    fun findPagedByPartner(partnerId: UUID, limit: Int, offset: Int): Flow<CampaignEntity>
+
     @Query("select count(*) from campaigns")
     suspend fun countAll(): Long
+
+    @Query("select count(*) from campaigns where partner_id = :partnerId")
+    suspend fun countByPartner(partnerId: UUID): Long
 
     @Query(
         """
