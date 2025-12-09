@@ -1,6 +1,7 @@
 package com.vn.fivep.creativeplatform.rewards.infrastructure.persistence.repository
 
 import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
+import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
 import com.vn.fivep.creativeplatform.rewards.domain.repository.CampaignRepository
 import com.vn.fivep.creativeplatform.rewards.infrastructure.persistence.mapper.CampaignMapper
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
@@ -43,12 +44,18 @@ class CampaignRepositoryImpl(
         )
     }
 
-    override suspend fun listByPartner(partnerId: UUID, page: Int, size: Int): PagedResult<Campaign> {
+    override suspend fun listByPartner(
+        partnerId: UUID,
+        page: Int,
+        size: Int,
+        name: String?,
+        status: CampaignStatus?
+    ): PagedResult<Campaign> {
         val offset = page.coerceAtLeast(0) * size.coerceAtLeast(1)
-        val items = campaignR2dbcRepository.findPagedByPartner(partnerId, size, offset)
+        val items = campaignR2dbcRepository.findPagedByPartner(partnerId, status, name, size, offset)
             .map(CampaignMapper::toDomain)
             .toList()
-        val total = campaignR2dbcRepository.countByPartner(partnerId)
+        val total = campaignR2dbcRepository.countByPartner(partnerId, status, name)
         return PagedResult(
             items = items,
             total = total,

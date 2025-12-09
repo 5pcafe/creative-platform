@@ -1,20 +1,20 @@
 package com.vn.fivep.creativeplatform.partner.api.rest
 
 import com.vn.fivep.creativeplatform.partner.api.dto.BillEarnRequest
-import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.BudgetAllocationResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftDetailResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.CampaignDraftResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.CreateBudgetRequestDto
 import com.vn.fivep.creativeplatform.partner.api.dto.IssueGiftRequest
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetRequestResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetResponse
+import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetTransactionResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerCampaignDetailResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerCampaignResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerMetricsResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerPointTransactionResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerProfileResponse
-import com.vn.fivep.creativeplatform.partner.api.dto.BudgetAllocationResponse
-import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetRequestResponse
-import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetResponse
-import com.vn.fivep.creativeplatform.partner.api.dto.PartnerBudgetTransactionResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStaffUpdateRequest
@@ -54,6 +54,7 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerPointTransactio
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudget
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerBudgetRequestState
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerStoreSearchCriteria
+import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import com.vn.fivep.creativeplatform.shared.application.security.PlatformSecurity
 import org.springframework.web.bind.annotation.GetMapping
@@ -396,10 +397,12 @@ class PartnerPortalController(
     @GetMapping("/campaigns")
     suspend fun listCampaigns(
         @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "20") size: Int
+        @RequestParam(defaultValue = "20") size: Int,
+        @RequestParam(required = false) name: String?,
+        @RequestParam(required = false) status: CampaignStatus?
     ): PagedResult<PartnerCampaignResponse> {
         val principal = currentPrincipal()
-        return partnerCampaignService.listCampaigns(principal.partnerId, page, size)
+        return partnerCampaignService.listCampaigns(principal.partnerId, page, size, name, status)
             .mapItems { it.toPartnerCampaignResponse() }
     }
 

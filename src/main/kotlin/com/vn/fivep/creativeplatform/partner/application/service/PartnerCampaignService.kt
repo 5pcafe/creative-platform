@@ -8,10 +8,11 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerCampaignDraftSt
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerGiftTemplate
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerCampaignDraftRepository
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerRepository
-import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import com.vn.fivep.creativeplatform.rewards.application.service.RewardsService
 import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
+import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftConditionPartnerScope
+import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -77,8 +78,14 @@ class PartnerCampaignService(
     suspend fun listDrafts(partnerId: UUID?, page: Int, size: Int): PagedResult<PartnerCampaignDraft> =
         partnerCampaignDraftRepository.search(partnerId, null, page, size)
 
-    suspend fun listCampaigns(partnerId: UUID, page: Int, size: Int): PagedResult<Campaign> =
-        rewardsService.listCampaignsByPartner(partnerId, page, size)
+    suspend fun listCampaigns(
+        partnerId: UUID,
+        page: Int,
+        size: Int,
+        name: String?,
+        status: CampaignStatus?
+    ): PagedResult<Campaign> =
+        rewardsService.listCampaignsByPartner(partnerId, page, size, name, status)
 
     suspend fun getCampaign(partnerId: UUID, campaignId: UUID): Campaign =
         rewardsService.getCampaignForPartner(partnerId, campaignId)

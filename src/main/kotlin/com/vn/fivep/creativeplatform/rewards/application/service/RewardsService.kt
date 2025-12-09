@@ -81,8 +81,14 @@ class RewardsService(
     suspend fun listCampaigns(page: Int, size: Int): PagedResult<Campaign> =
         campaignRepository.list(page, size)
 
-    suspend fun listCampaignsByPartner(partnerId: UUID, page: Int, size: Int): PagedResult<Campaign> =
-        campaignRepository.listByPartner(partnerId, page, size)
+    suspend fun listCampaignsByPartner(
+        partnerId: UUID,
+        page: Int,
+        size: Int,
+        name: String?,
+        status: CampaignStatus?
+    ): PagedResult<Campaign> =
+        campaignRepository.listByPartner(partnerId, page, size, name, status)
 
     suspend fun getCampaign(id: UUID): Campaign =
         campaignRepository.findById(id) ?: error("Campaign not found")
