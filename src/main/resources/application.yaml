@@ -127,6 +127,11 @@ client:
     host: ${USER_HOST}
     path: ${USER_PATH}
 
+backoffice:
+  admin:
+    full-name: ${BACKOFFICE_ADMIN_FULL_NAME:Hoàng Việt Hùng}
+    email: ${BACKOFFICE_ADMIN_EMAIL:hung@123.com}
+    password: ${BACKOFFICE_ADMIN_PASSWORD:123}
 
 
 

@@ -1,4 +1,4 @@
-package com.vn.fivep.creativeplatform.partner.api.rest
+package com.vn.fivep.creativeplatform.backoffice.api.rest.partner
 
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerResponse
@@ -9,6 +9,7 @@ import com.vn.fivep.creativeplatform.partner.api.dto.PartnerStoreResponse
 import com.vn.fivep.creativeplatform.partner.api.dto.PartnerUpdateRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PointPolicyRequest
 import com.vn.fivep.creativeplatform.partner.api.dto.PointPolicyResponse
+import com.vn.fivep.creativeplatform.partner.api.rest.mapItems
 import com.vn.fivep.creativeplatform.partner.application.service.CreatePartnerCommand
 import com.vn.fivep.creativeplatform.partner.application.service.CreateStaffCommand
 import com.vn.fivep.creativeplatform.partner.application.service.PartnerOnboardingService

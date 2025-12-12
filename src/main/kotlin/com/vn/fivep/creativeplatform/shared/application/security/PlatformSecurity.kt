@@ -1,6 +1,8 @@
 package com.vn.fivep.creativeplatform.shared.application.security
 
 import com.nimbusds.jwt.JWTClaimsSet
+import com.vn.fivep.creativeplatform.backoffice.application.security.BackofficePrincipal
+import com.vn.fivep.creativeplatform.backoffice.domain.model.BackofficeRole
 import com.vn.fivep.creativeplatform.identify.application.models.PlatformPrincipal
 import com.vn.fivep.creativeplatform.identify.domain.model.AccountType
 import com.vn.fivep.creativeplatform.identify.domain.model.GlobalRole
@@ -60,7 +62,8 @@ object PlatformSecurity {
         return when (accountType) {
             AccountType.PARTNER ->
                 buildPartnerPrincipal(claimsSet, accountId, username, globalRoles, authorities)
-
+            AccountType.BACKOFFICE ->
+                buildBackofficePrincipal(claimsSet, accountId, username, globalRoles, authorities)
             else -> GenericPlatformPrincipal(
                 usernameValue = username,
                 accountId = accountId,
@@ -114,6 +117,42 @@ object PlatformSecurity {
             staffId = staffId,
             storeIds = storeIds,
             staffRole = staffRole,
+            globalRoles = globalRoles
+        )
+    }
+
+    private fun buildBackofficePrincipal(
+        claimsSet: JWTClaimsSet,
+        accountId: String,
+        username: String?,
+        globalRoles: List<GlobalRole>,
+        authorities: Collection<GrantedAuthority>
+    ): BackofficePrincipal {
+        val role = claimsSet.getStringClaim("backofficeRole")
+            ?.let { BackofficeRole.valueOf(it) }
+            ?: throw IllegalArgumentException("Missing backofficeRole claim for backoffice account")
+
+        val fullName = claimsSet.getStringClaim("fullName") ?: ""
+        val email = claimsSet.getStringClaim("email") ?: ""
+        val accountUuid = runCatching { UUID.fromString(accountId) }
+            .getOrElse { throw IllegalArgumentException("Invalid backoffice account id: $accountId", it) }
+
+        val user = User
+            .withUsername(username ?: accountId)
+            .password("")
+            .authorities(authorities)
+            .accountExpired(false)
+            .accountLocked(false)
+            .credentialsExpired(false)
+            .disabled(false)
+            .build()
+
+        return BackofficePrincipal(
+            delegate = user,
+            id = accountUuid,
+            fullName = fullName,
+            email = email,
+            role = role,
             globalRoles = globalRoles
         )
     }
