@@ -64,6 +64,7 @@ interface QuestionSetR2DBCRepository : CoroutineCrudRepository<QuestionSetEntity
         SELECT DISTINCT question_set_id
         FROM submissions
         WHERE user_id = :userId
+        AND state = 'EVALUATED'
       )
     ORDER BY 
         CASE WHEN :sort = 'priority'  THEN priority   END DESC,
@@ -71,13 +72,10 @@ interface QuestionSetR2DBCRepository : CoroutineCrudRepository<QuestionSetEntity
         CASE WHEN :sort = 'updatedAt' THEN updated_at END DESC,
         CASE WHEN :sort = 'title'     THEN title      END ASC,
         updated_at DESC
-    LIMIT :limit OFFSET :offset
 """)
     suspend fun findPublishedPageExcludingUserRaw(
         userId: String,
         sort: String,
-        limit: Int,
-        offset: Int
     ): List<QuestionSetEntity>
 
     @Query("""

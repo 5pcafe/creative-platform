@@ -23,16 +23,19 @@ class SubmissionUpdater(
 
         val userId = saved.userId
         if (!userId.isNullOrBlank() && score > 0) {
-            val occurredAt = saved.evaluatedAt ?: Instant.now()
-            publisher.publishEvent(
-                PointsEarnRequested(
-                    userId = userId,
-                    points = score,
-                    reason = CHALLENGE_EVALUATION_REASON,
-                    occurredAt = occurredAt,
-                    correlationId = saved.id ?: attemptId
+            val submissionCount = repo.countByUserAndQuestionSet(userId, saved.questionSetId)
+            if (submissionCount == 1L) {
+                val occurredAt = saved.evaluatedAt ?: Instant.now()
+                publisher.publishEvent(
+                    PointsEarnRequested(
+                        userId = userId,
+                        points = score,
+                        reason = CHALLENGE_EVALUATION_REASON,
+                        occurredAt = occurredAt,
+                        correlationId = saved.id ?: attemptId
+                    )
                 )
-            )
+            }
         }
     }
 

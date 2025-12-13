@@ -114,7 +114,7 @@ open class QuestionSetRepositoryImpl(
         offset: Int
     ): List<QuestionSet> {
         val sets = setRepo
-            .findPublishedPageExcludingUserRaw(userId, sort, limit, offset)
+            .findPublishedPageExcludingUserRaw(userId, sort)
 
         if (sets.isEmpty()) return emptyList()
 

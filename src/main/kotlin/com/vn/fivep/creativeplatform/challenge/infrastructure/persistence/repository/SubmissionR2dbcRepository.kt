@@ -69,7 +69,7 @@ interface SubmissionR2dbcRepository : CoroutineCrudRepository<SubmissionEntity, 
     )
     fun findLatestByState(state: String, limit: Int): Flow<SubmissionEntity>
 
-    @Query("select count(*) from submissions where user_id = :userId and question_set_id = :setId")
+    @Query("select count(*) from submissions where user_id = :userId and question_set_id = :setId and state = 'EVALUATED'")
     suspend fun countByUserAndSet(userId: String, setId: UUID): Long
 
     @Query("""
