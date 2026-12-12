@@ -21,7 +21,7 @@ class SubmissionRepositoryImpl(
     override suspend fun save(s: Submission): Submission {
         val saved = submissionR2dbcRepository.save(
             SubmissionMapper.toEntity(s)
-                .also { entity -> entity.updatedAt = Instant.now()}
+                .copy(updatedAt = Instant.now())
         )
         return SubmissionMapper.toDomain(saved)
     }

@@ -28,11 +28,9 @@ data class PartnerEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_stores")
@@ -62,11 +60,9 @@ data class PartnerStoreEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_staff")
@@ -94,11 +90,9 @@ data class PartnerStaffEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_capabilities")
@@ -116,11 +110,9 @@ data class PartnerCapabilityEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_point_policies")
@@ -144,11 +136,9 @@ data class PartnerPointPolicyEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_point_transactions")
@@ -180,11 +170,9 @@ data class PartnerPointTransactionEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_bill_receipts")
@@ -210,11 +198,9 @@ data class PartnerBillReceiptEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_campaign_drafts")
@@ -246,11 +232,9 @@ data class PartnerCampaignDraftEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_campaign_sync")
@@ -276,11 +260,9 @@ data class PartnerCampaignSyncEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_issue_requests")
@@ -308,11 +290,9 @@ data class PartnerIssueRequestEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_budgets")
@@ -336,11 +316,9 @@ data class PartnerBudgetEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_budget_transactions")
@@ -366,11 +344,9 @@ data class PartnerBudgetTransactionEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("budget_allocations")
@@ -402,11 +378,9 @@ data class BudgetAllocationEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)
 
 @Table("partner_budget_requests")
@@ -434,9 +408,7 @@ data class PartnerBudgetRequestEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)

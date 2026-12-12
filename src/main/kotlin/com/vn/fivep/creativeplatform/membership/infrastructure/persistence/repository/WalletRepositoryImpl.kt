@@ -17,7 +17,7 @@ class WalletRepositoryImpl(
     override suspend fun save(wallet: Wallet): Wallet {
         val saved = walletR2dbcRepository.save(
             WalletMapper.toEntity(wallet)
-                .also { entity -> entity.updatedAt = Instant.now() }
+                .copy(updatedAt = Instant.now())
         )
         return WalletMapper.toDomain(saved)
     }

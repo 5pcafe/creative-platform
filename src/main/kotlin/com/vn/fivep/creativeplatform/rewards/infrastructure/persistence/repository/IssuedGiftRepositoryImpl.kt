@@ -22,7 +22,7 @@ class IssuedGiftRepositoryImpl(
     override suspend fun save(issuedGift: IssuedGift): IssuedGift {
         val saved = issuedGiftR2dbcRepository.save(
             IssuedGiftMapper.toEntity(issuedGift)
-                .also { entity -> entity.updatedAt = Instant.now() }
+                .copy(updatedAt = Instant.now())
         )
         return IssuedGiftMapper.toDomain(saved)
     }

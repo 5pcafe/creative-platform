@@ -22,7 +22,7 @@ class CampaignRepositoryImpl(
     override suspend fun save(campaign: Campaign): Campaign {
         val saved = campaignR2dbcRepository.save(
             CampaignMapper.toEntity(campaign)
-                .also { entity -> entity.updatedAt = Instant.now() }
+                .copy(updatedAt = Instant.now())
         )
         return CampaignMapper.toDomain(saved)
     }

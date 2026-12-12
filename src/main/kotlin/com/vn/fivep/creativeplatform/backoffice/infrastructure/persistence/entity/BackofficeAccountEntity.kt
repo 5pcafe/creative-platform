@@ -26,9 +26,7 @@ data class BackofficeAccountEntity(
     override val id: UUID? = null,
     @CreatedDate
     @ReadOnlyProperty
-    @Column("created_at")
     override val createdAt: Instant? = null,
     @LastModifiedDate
-    @Column("updated_at")
-    override var updatedAt: Instant? = null
+    override val updatedAt: Instant? = null
 ) : BaseEntity(id, createdAt, updatedAt)

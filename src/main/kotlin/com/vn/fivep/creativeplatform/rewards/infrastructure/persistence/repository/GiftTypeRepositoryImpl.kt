@@ -20,7 +20,7 @@ class GiftTypeRepositoryImpl(
     override suspend fun save(giftType: GiftType): GiftType {
         val saved = giftTypeR2dbcRepository.save(
             GiftTypeMapper.toEntity(giftType)
-                .also { entity -> entity.updatedAt = Instant.now() }
+                .copy(updatedAt = Instant.now())
         )
         return GiftTypeMapper.toDomain(saved)
     }

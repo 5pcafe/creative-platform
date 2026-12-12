@@ -25,7 +25,7 @@ class ShopBlockRepositoryImpl(
 
         val saved = shopBlockR2dbcRepository.save(
             ShopBlockMapper.toEntity(block.copy(priority = finalPriority))
-                .also { entity -> entity.updatedAt = Instant.now() }
+                .copy(updatedAt = Instant.now())
         )
         return ShopBlockMapper.toDomain(saved)
     }

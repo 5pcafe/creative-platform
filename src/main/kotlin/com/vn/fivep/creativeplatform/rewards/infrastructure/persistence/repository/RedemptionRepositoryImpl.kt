@@ -17,7 +17,7 @@ class RedemptionRepositoryImpl(
     override suspend fun save(redemption: Redemption): Redemption {
         val saved = redemptionR2dbcRepository.save(
             RedemptionMapper.toEntity(redemption)
-                .also { entity -> entity.updatedAt = Instant.now() }
+                .copy(updatedAt = Instant.now())
         )
         return RedemptionMapper.toDomain(saved)
     }
