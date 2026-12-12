@@ -1,14 +1,14 @@
 package com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.mapper
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import com.vn.fivep.creativeplatform.shared.infra.persistence.persistenceJsonMapper
+import tools.jackson.module.kotlin.readValue
 import com.vn.fivep.creativeplatform.challenge.domain.model.Question
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionContent
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionType
 import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.entity.QuestionEntity
 
 object QuestionMapper {
-    private val mapper = jacksonObjectMapper()
+    private val mapper = persistenceJsonMapper()
 
     fun toDomain(e: QuestionEntity): Question {
         val content: QuestionContent = mapper.readValue(e.contentJson)

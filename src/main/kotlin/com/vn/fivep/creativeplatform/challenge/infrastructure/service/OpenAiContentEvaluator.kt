@@ -1,7 +1,7 @@
 package com.vn.fivep.creativeplatform.challenge.infrastructure.service
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.readValue
 import com.vn.fivep.creativeplatform.challenge.domain.model.*
 import com.vn.fivep.creativeplatform.challenge.domain.service.ContentEvaluator
 import com.vn.fivep.creativeplatform.challenge.domain.service.EvaluationResult
@@ -9,7 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.springframework.ai.chat.client.ChatClient
 import org.springframework.ai.openai.OpenAiChatOptions
-import org.springframework.ai.openai.api.ResponseFormat
 import org.springframework.stereotype.Component
 import kotlin.math.max
 import kotlin.math.min
@@ -42,16 +41,7 @@ class OpenAiContentEvaluator(
                 .prompt()
                 .system(systemPrompt(set))
                 .user(prompt)
-                .options(
-                    OpenAiChatOptions.builder()
-                        .responseFormat(
-                            ResponseFormat.builder()
-                                .type(ResponseFormat.Type.JSON_SCHEMA)
-                                .jsonSchema(schema)
-                                .build()
-                        )
-                        .build()
-                )
+                .options(OpenAiChatOptions.builder().outputSchema(schema))
                 .call()
                 .content() ?: error("Empty content from model")
 

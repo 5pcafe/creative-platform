@@ -34,7 +34,7 @@ class PartnerStaffService(
             fullName = command.fullName.trim(),
             email = normalizedEmail,
             phone = normalizedPhone,
-            passwordHash = passwordEncoder.encode(command.rawPassword),
+            passwordHash = checkNotNull(passwordEncoder.encode(command.rawPassword)) { "Password encoder returned null" },
             role = command.role,
             storeIds = command.storeIds,
             status = PartnerStaffStatus.ACTIVE,

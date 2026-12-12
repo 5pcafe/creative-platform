@@ -22,7 +22,7 @@ class BackofficeAdminInitializer(
 
     private val log = LoggerFactory.getLogger(javaClass)
 
-    override fun run(args: ApplicationArguments?) = runBlocking {
+    override fun run(args: ApplicationArguments) = runBlocking {
         initializeAdminIfNeeded()
     }
 

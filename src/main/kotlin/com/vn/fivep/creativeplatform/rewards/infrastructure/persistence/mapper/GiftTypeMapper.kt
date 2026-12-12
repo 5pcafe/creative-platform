@@ -1,14 +1,14 @@
 package com.vn.fivep.creativeplatform.rewards.infrastructure.persistence.mapper
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import com.vn.fivep.creativeplatform.shared.infra.persistence.persistenceJsonMapper
+import tools.jackson.module.kotlin.readValue
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftCondition
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftKind
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftType
 import com.vn.fivep.creativeplatform.rewards.infrastructure.persistence.entity.GiftTypeEntity
 
 object GiftTypeMapper {
-    private val mapper = jacksonObjectMapper()
+    private val mapper = persistenceJsonMapper()
 
     fun toEntity(domain: GiftType): GiftTypeEntity =
         GiftTypeEntity(

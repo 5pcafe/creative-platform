@@ -22,7 +22,7 @@ data class PartnerPrincipal(
 
     override fun getAuthorities(): Collection<GrantedAuthority> = delegate.authorities
 
-    override fun getPassword(): String = delegate.password
+    override fun getPassword(): String? = delegate.password
 
     override fun getUsername(): String = delegate.username
 

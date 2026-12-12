@@ -1,6 +1,6 @@
 package com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.mapper
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.vn.fivep.creativeplatform.shared.infra.persistence.persistenceJsonMapper
 import com.vn.fivep.creativeplatform.challenge.domain.model.Question
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionContent
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSet
@@ -9,13 +9,13 @@ import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSetStatus
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionType
 import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.entity.QuestionEntity
 import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.entity.QuestionSetEntity
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 
 import java.util.*
 
 object QuestionSetMapper {
 
-    private val mapper: ObjectMapper = jacksonObjectMapper()
+    private val mapper: ObjectMapper = persistenceJsonMapper()
 
     fun toEntitySet(domain: QuestionSet): QuestionSetEntity =
         QuestionSetEntity(

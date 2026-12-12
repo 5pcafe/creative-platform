@@ -1,6 +1,5 @@
 package com.vn.fivep.creativeplatform.backoffice.api.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.vn.fivep.creativeplatform.backoffice.api.dto.QuestionSetBatchResponse
 import com.vn.fivep.creativeplatform.backoffice.api.dto.QuestionSetBatchResult
 import com.vn.fivep.creativeplatform.backoffice.api.dto.QuestionSetResponse
@@ -35,7 +34,6 @@ import java.util.UUID
 class QuestionSetController(
     private val app: QuestionSetBackofficeService,
     private val svc: QuestionSetService,
-    private val objectMapper: ObjectMapper,
 ) {
     @Operation(summary = "List Question Sets")
     @GetMapping

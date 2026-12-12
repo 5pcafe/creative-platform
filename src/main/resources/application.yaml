@@ -58,9 +58,11 @@ spring:
     openai:
       api-key: ${OPENAI_API_KEY:}
       chat:
-        options:
-          model: gpt-4o-mini-2024-07-18
-          temperature: 0.2
+        model: gpt-4o-mini-2024-07-18
+        temperature: 0.2
+  jackson:
+    # Keep API JSON identical to the pre-Boot-4 (Jackson 2) behaviour.
+    use-jackson2-defaults: true
   webflux:
     base-path: /5p-creative-platform
   servlet:

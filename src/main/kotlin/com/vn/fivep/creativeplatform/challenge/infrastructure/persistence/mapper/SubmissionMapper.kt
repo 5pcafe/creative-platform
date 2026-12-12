@@ -1,7 +1,7 @@
 package com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.mapper
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import com.vn.fivep.creativeplatform.shared.infra.persistence.persistenceJsonMapper
+import tools.jackson.module.kotlin.readValue
 import com.vn.fivep.creativeplatform.challenge.domain.model.Answer
 import com.vn.fivep.creativeplatform.challenge.domain.model.AnswerContent
 import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
@@ -10,7 +10,7 @@ import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.entity
 import java.util.UUID
 
 object SubmissionMapper {
-    private val mapper = jacksonObjectMapper()
+    private val mapper = persistenceJsonMapper()
 
     fun toEntity(domain: Submission): SubmissionEntity {
         val storedAnswers = domain.answers.map(::toStoredAnswer)

@@ -1,7 +1,7 @@
 package com.vn.fivep.creativeplatform.shop.infrastructure.persistence.mapper
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.core.type.TypeReference
+import com.vn.fivep.creativeplatform.shared.infra.persistence.persistenceJsonMapper
 import com.vn.fivep.creativeplatform.shop.domain.model.BlockCondition
 import com.vn.fivep.creativeplatform.shop.domain.model.BlockFilterCondition
 import com.vn.fivep.creativeplatform.shop.domain.model.BlockStatus
@@ -10,7 +10,7 @@ import com.vn.fivep.creativeplatform.shop.infrastructure.persistence.entity.Shop
 import java.util.UUID
 
 object ShopBlockMapper {
-    private val mapper = jacksonObjectMapper()
+    private val mapper = persistenceJsonMapper()
     private val uuidListType = object : TypeReference<List<UUID>>() {}
     private val stringListType = object : TypeReference<List<String>>() {}
     private val uuidListEmptyJson = "[]"

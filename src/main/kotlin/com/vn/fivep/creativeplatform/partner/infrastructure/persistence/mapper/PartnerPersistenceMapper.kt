@@ -1,8 +1,7 @@
 package com.vn.fivep.creativeplatform.partner.infrastructure.persistence.mapper
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.core.type.TypeReference
+import com.vn.fivep.creativeplatform.shared.infra.persistence.persistenceJsonMapper
 import com.vn.fivep.creativeplatform.partner.domain.model.BudgetAllocation
 import com.vn.fivep.creativeplatform.partner.domain.model.BudgetAllocationState
 import com.vn.fivep.creativeplatform.partner.domain.model.CampaignFundingMode
@@ -54,7 +53,7 @@ import java.math.BigDecimal
 import java.util.UUID
 
 object PartnerPersistenceMapper {
-    private val mapper = jacksonObjectMapper().registerModule(JavaTimeModule())
+    private val mapper = persistenceJsonMapper()
     private val uuidSetType = object : TypeReference<Set<UUID>>() {}
     private val stringSetType = object : TypeReference<Set<String>>() {}
     private val stringListType = object : TypeReference<List<String>>() {}

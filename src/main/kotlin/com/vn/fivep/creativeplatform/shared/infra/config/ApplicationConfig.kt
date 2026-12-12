@@ -1,6 +1,5 @@
 package com.vn.fivep.creativeplatform.shared.infra.config
 
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import jakarta.annotation.PostConstruct
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.springframework.context.annotation.Bean
@@ -37,7 +36,4 @@ class ApplicationConfig {
     @Bean
     fun auditorAware(): ReactiveAuditorAware<String> =
         ReactiveAuditorAware { Mono.just("system") }
-
-    @Bean
-    fun javaTimeModule(): JavaTimeModule = JavaTimeModule()
 }

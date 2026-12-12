@@ -21,7 +21,7 @@ data class BackofficePrincipal(
     override val accountType: AccountType = AccountType.BACKOFFICE
 
     override fun getAuthorities(): Collection<GrantedAuthority> = delegate.authorities
-    override fun getPassword(): String = delegate.password
+    override fun getPassword(): String? = delegate.password
     override fun getUsername(): String = delegate.username
     override fun isAccountNonExpired(): Boolean = delegate.isAccountNonExpired
     override fun isAccountNonLocked(): Boolean = delegate.isAccountNonLocked

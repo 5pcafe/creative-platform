@@ -1,8 +1,8 @@
 package com.vn.fivep.creativeplatform.shared.infra.config
 
 import org.flywaydb.core.Flyway
-import org.springframework.boot.autoconfigure.flyway.FlywayProperties
-import org.springframework.boot.autoconfigure.r2dbc.R2dbcProperties
+import org.springframework.boot.flyway.autoconfigure.FlywayProperties
+import org.springframework.boot.r2dbc.autoconfigure.R2dbcProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

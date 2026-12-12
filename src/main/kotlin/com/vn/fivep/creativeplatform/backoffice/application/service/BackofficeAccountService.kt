@@ -49,7 +49,7 @@ class BackofficeAccountService(
             username = username,
             fullName = fullName,
             email = email,
-            passwordHash = passwordEncoder.encode(command.password),
+            passwordHash = checkNotNull(passwordEncoder.encode(command.password)) { "Password encoder returned null" },
             role = command.role,
             status = BackofficeAccountStatus.ACTIVE
         )
