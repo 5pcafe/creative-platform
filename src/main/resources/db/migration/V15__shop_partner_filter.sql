@@ -1,0 +1,3 @@
+ALTER TABLE shop_blocks
+    ADD COLUMN IF NOT EXISTS partner_id UUID NULL,
+    ADD COLUMN IF NOT EXISTS store_ids_json TEXT NOT NULL DEFAULT '[]';

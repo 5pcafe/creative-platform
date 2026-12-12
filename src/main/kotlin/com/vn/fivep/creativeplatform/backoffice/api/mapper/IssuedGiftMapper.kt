@@ -25,6 +25,9 @@ fun IssuedGift.toBackofficeResponse(): IssuedGiftBackofficeResponse =
         expiresAt = expiresAt,
         partnerId = partnerId,
         storeId = storeId,
+        staffId = staffId,
+        billId = billId,
+        billAmount = billAmount,
         condition = conditionSnapshot?.toDto(),
         createdAt = createdAt,
         updatedAt = updatedAt
@@ -35,6 +38,8 @@ fun Redemption.toBackofficeResponse(): RedemptionBackofficeResponse =
         id = id ?: error("Redemption missing id"),
         issuedGiftId = issuedGiftId,
         storeId = storeId,
+        partnerId = partnerId,
+        staffId = staffId,
         amount = amount,
         createdAt = createdAt
     )
@@ -43,5 +48,7 @@ fun RedeemIssuedGiftByCodeRequest.toCommand(): RedeemGiftByCodeCommand =
     RedeemGiftByCodeCommand(
         code = code,
         storeId = storeId,
-        amount = amount
+        amount = amount,
+        partnerId = null,
+        staffId = null
     )

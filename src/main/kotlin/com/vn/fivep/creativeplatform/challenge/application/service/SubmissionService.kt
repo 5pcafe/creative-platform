@@ -5,9 +5,11 @@ import com.vn.fivep.creativeplatform.challenge.domain.event.SubmissionSubmitted
 import com.vn.fivep.creativeplatform.challenge.domain.model.Answer
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSetStatus
 import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
+import com.vn.fivep.creativeplatform.challenge.domain.model.SubmissionState
 import com.vn.fivep.creativeplatform.challenge.domain.repository.QuestionSetRepository
 import com.vn.fivep.creativeplatform.challenge.domain.repository.SubmissionRepository
 import com.vn.fivep.creativeplatform.challenge.domain.service.AnswerValidationService
+import com.vn.fivep.creativeplatform.membership.domain.event.PointsEarnRequested
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
 import kotlinx.coroutines.flow.Flow
 import org.springframework.context.ApplicationEventPublisher
@@ -21,7 +23,6 @@ import org.slf4j.LoggerFactory
 class SubmissionService(
     private val submissionRepository: SubmissionRepository,
     private val questionSetRepository: QuestionSetRepository,
-    private val evaluationAppService: EvaluationAppService,
     private val publisher: ApplicationEventPublisher,
 ) {
 
@@ -68,12 +69,6 @@ class SubmissionService(
                 saved.submittedAt ?: error("Missing submittedAt")
             )
         )
-
-        evaluationAppService.evaluate(
-            attemptId,
-            questionSet.id ?: error("Question set id missing"),
-            answers
-        )
     }
 
     suspend fun getById(attemptId: UUID): Submission =
@@ -89,7 +84,29 @@ class SubmissionService(
             submissionRepository.bindUser(attemptId, userId) ?: error("Bind failed")
         } else existing
 
+        // Award points if submission is already evaluated and this is the first attempt
+        val score = bound.score
+        if (score != null && score > 0 && bound.state == SubmissionState.EVALUATED) {
+            val submissionCount = submissionRepository.countByUserAndQuestionSet(userId, bound.questionSetId)
+            if (submissionCount == 1L) {
+                val occurredAt = bound.evaluatedAt ?: Instant.now()
+                publisher.publishEvent(
+                    PointsEarnRequested(
+                        userId = userId,
+                        points = score,
+                        reason = CHALLENGE_EVALUATION_REASON,
+                        occurredAt = occurredAt,
+                        correlationId = bound.id ?: attemptId
+                    )
+                )
+            }
+        }
+
         return bound
+    }
+
+    private companion object {
+        const val CHALLENGE_EVALUATION_REASON = "CHALLENGE_EVALUATION"
     }
 
     fun getUserSubmissions(userId: String): Flow<Submission> {
@@ -143,4 +160,13 @@ class SubmissionService(
             size = size
         )
     }
+
+    suspend fun countByState(state: SubmissionState): Long =
+        submissionRepository.countByState(state)
+
+    suspend fun countByStateSince(state: SubmissionState, since: Instant): Long =
+        submissionRepository.countByStateSince(state, since)
+
+    suspend fun findLatestByState(state: SubmissionState, limit: Int): List<Submission> =
+        submissionRepository.findLatestByState(state, limit)
 }

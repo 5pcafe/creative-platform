@@ -21,6 +21,12 @@ interface IssuedGiftR2dbcRepository : CoroutineCrudRepository<IssuedGiftEntity, 
     @Query("select count(*) from issued_gifts where user_id = :userId and campaign_id = :campaignId")
     suspend fun countIssued(userId: String, campaignId: UUID): Long
 
+    @Query("select count(*) from issued_gifts")
+    suspend fun countAll(): Long
+
+    @Query("select count(*) from issued_gifts where partner_id = :partnerId and state = 'REDEEMED'")
+    suspend fun countRedeemedByPartner(partnerId: UUID): Long
+
     @Query(
         """
         select * from issued_gifts 
@@ -37,6 +43,8 @@ interface IssuedGiftR2dbcRepository : CoroutineCrudRepository<IssuedGiftEntity, 
         where (:userId is null or user_id = :userId)
           and (:issuedGiftId is null or id = :issuedGiftId)
           and (:code is null or code = :code)
+          and (:partnerId is null or partner_id = :partnerId)
+          and (:storeId is null or store_id = :storeId)
         order by issued_at desc
         limit :limit offset :offset
         """
@@ -45,6 +53,8 @@ interface IssuedGiftR2dbcRepository : CoroutineCrudRepository<IssuedGiftEntity, 
         userId: String?,
         issuedGiftId: UUID?,
         code: String?,
+        partnerId: UUID?,
+        storeId: UUID?,
         limit: Int,
         offset: Int
     ): Flow<IssuedGiftEntity>
@@ -55,11 +65,15 @@ interface IssuedGiftR2dbcRepository : CoroutineCrudRepository<IssuedGiftEntity, 
         where (:userId is null or user_id = :userId)
           and (:issuedGiftId is null or id = :issuedGiftId)
           and (:code is null or code = :code)
+          and (:partnerId is null or partner_id = :partnerId)
+          and (:storeId is null or store_id = :storeId)
         """
     )
     suspend fun countSearch(
         userId: String?,
         issuedGiftId: UUID?,
-        code: String?
+        code: String?,
+        partnerId: UUID?,
+        storeId: UUID?
     ): Long
 }

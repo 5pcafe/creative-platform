@@ -23,6 +23,14 @@ data class GiftTypeEntity(
     val kind: String,
     @Column("condition_json")
     val conditionJson: String,
+    @Column("discount_max_amount")
+    val discountMaxAmount: Long?,
+    @Column("discount_percent")
+    val discountPercent: Int?,
+    @Column("min_bill_amount")
+    val minBillAmount: Long?,
+    @Column("user_guide")
+    val userGuide: String?,
     override val id: UUID? = null,
 
     @CreatedDate

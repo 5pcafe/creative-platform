@@ -1,7 +1,9 @@
 package com.vn.fivep.creativeplatform.challenge.domain.repository
 
 import com.vn.fivep.creativeplatform.challenge.domain.model.Submission
+import com.vn.fivep.creativeplatform.challenge.domain.model.SubmissionState
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.util.UUID
 
 interface SubmissionRepository {
@@ -20,8 +22,10 @@ interface SubmissionRepository {
     suspend fun countByQuestionSet(setId: UUID): Long
     suspend fun findByUserAndQuestionSetPaged(userId: String, setId: UUID, limit: Int, offset: Int): List<Submission>
     suspend fun countByUserAndQuestionSet(userId: String, setId: UUID): Long
+    suspend fun countByState(state: SubmissionState): Long
+    suspend fun countByStateSince(state: SubmissionState, since: Instant): Long
+    suspend fun findLatestByState(state: SubmissionState, limit: Int): List<Submission>
     suspend fun bindUser(id: UUID, userId: String): Submission?
     suspend fun evaluate(id: UUID, score: Int, feedback: String?): Submission?
     suspend fun delete(id: UUID)
-
 }

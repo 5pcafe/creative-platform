@@ -21,6 +21,9 @@ data class IssuedGift(
     val expiresAt: Instant?,
     val partnerId: UUID?,
     val storeId: UUID?,
+    val staffId: UUID?,
+    val billId: UUID?,
+    val billAmount: Long?,
     val conditionSnapshot: GiftCondition?,
     val createdAt: Instant? = null,
     val updatedAt: Instant? = null

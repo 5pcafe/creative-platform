@@ -1,8 +1,7 @@
 package com.vn.fivep.creativeplatform.rewards.domain.model
 
 enum class GiftKind {
-    PERCENT_OFF,
-    AMOUNT_OFF,
+    DISCOUNT,
     CASHBACK,
     BOGO,
     PHYSICAL,

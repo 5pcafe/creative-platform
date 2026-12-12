@@ -25,6 +25,10 @@ data class ShopBlockEntity(
     val campaignIdsJson: String,
     @Column("service_ids_json")
     val serviceIdsJson: String,
+    @Column("partner_id")
+    val partnerId: UUID?,
+    @Column("store_ids_json")
+    val storeIdsJson: String,
     @Column("start_at")
     val startAt: Instant?,
     @Column("end_at")

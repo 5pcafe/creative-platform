@@ -1,7 +1,6 @@
 package com.vn.fivep.creativeplatform.shop.application.service
 
 import com.vn.fivep.creativeplatform.rewards.domain.model.Campaign
-import com.vn.fivep.creativeplatform.rewards.domain.model.CampaignStatus
 import com.vn.fivep.creativeplatform.rewards.domain.model.GiftType
 import com.vn.fivep.creativeplatform.rewards.domain.repository.CampaignRepository
 import com.vn.fivep.creativeplatform.rewards.domain.repository.GiftTypeRepository
@@ -19,14 +18,10 @@ class ShopRewardService(
     private val giftTypeRepository: GiftTypeRepository
 ) {
 
-    suspend fun resolveItems(block: ShopBlock): List<ShopRewardItem> =
+    suspend fun loadActiveRewards(): List<ShopRewardItem> =
         withContext(Dispatchers.IO) {
-            val campaigns = when (block.filterCondition) {
-                BlockFilterCondition.CAMPAIGN -> resolveCampaignsByIds(block.condition.campaignIds)
-                BlockFilterCondition.SERVICE -> resolveCampaignsByServices(block.condition.serviceIds)
-            }
+            val campaigns = fetchAllAvailableCampaigns()
             if (campaigns.isEmpty()) return@withContext emptyList()
-
             val giftTypeMap = loadGiftTypesForCampaigns(campaigns)
             campaigns.mapNotNull { campaign ->
                 val giftType = giftTypeMap[campaign.giftTypeId] ?: return@mapNotNull null
@@ -34,69 +29,67 @@ class ShopRewardService(
             }
         }
 
-    private suspend fun resolveCampaignsByIds(ids: List<UUID>): List<Campaign> {
-        if (ids.isEmpty()) return emptyList()
-        val campaigns = mutableListOf<Campaign>()
-        ids.forEach { id ->
-            val campaign = campaignRepository.findById(id)
-            if (campaign != null && campaign.status == CampaignStatus.ACTIVE) {
-                campaigns += campaign
-            }
+    fun filterItemsByBlock(block: ShopBlock, rewards: List<ShopRewardItem>): List<ShopRewardItem> =
+        when (block.filterCondition) {
+            BlockFilterCondition.CAMPAIGN -> filterByCampaign(block, rewards)
+            BlockFilterCondition.SERVICE -> filterByService(block, rewards)
+            BlockFilterCondition.PARTNER -> filterByPartner(block, rewards)
         }
-        return campaigns
+
+    private fun sortRewardsByCampaign(items: List<ShopRewardItem>): List<ShopRewardItem> =
+        items.sortedWith { left, right ->
+            CAMPAIGN_COMPARATOR.compare(left.campaign, right.campaign)
+        }
+
+    private fun filterByCampaign(block: ShopBlock, rewards: List<ShopRewardItem>): List<ShopRewardItem> {
+        val campaignIds = block.condition.campaignIds
+        if (campaignIds.isEmpty()) return emptyList()
+        val rewardMap = rewards
+            .mapNotNull { item -> item.campaign.id?.let { id -> id to item } }
+            .toMap()
+        return campaignIds.mapNotNull { rewardMap[it] }
     }
 
-    private suspend fun resolveCampaignsByServices(serviceIds: List<String>): List<Campaign> {
+    private fun filterByService(block: ShopBlock, rewards: List<ShopRewardItem>): List<ShopRewardItem> {
+        val serviceIds = block.condition.serviceIds
         if (serviceIds.isEmpty()) return emptyList()
-        val targetServices = serviceIds.toSet()
-        val matchedGiftTypeIds = collectGiftTypeIdsByServices(targetServices)
-        if (matchedGiftTypeIds.isEmpty()) return emptyList()
-
-        val campaigns = mutableListOf<Campaign>()
-        var page = 0
-        while (true) {
-            val pageResult = campaignRepository.list(page, PAGE_SIZE)
-            pageResult.items.filter {
-                it.status == CampaignStatus.ACTIVE && matchedGiftTypeIds.contains(it.giftTypeId)
-            }.let { campaigns.addAll(it) }
-            if (pageResult.items.isEmpty() || ((page + 1).toLong() * PAGE_SIZE) >= pageResult.total) break
-            page++
+        val serviceFilter = serviceIds.toSet()
+        val filtered = rewards.filter { item ->
+            item.giftType.condition.serviceIds.any { it in serviceFilter }
         }
-
-        return campaigns.sortedWith(
-            compareByDescending<Campaign> { it.startAt ?: Instant.EPOCH }
-                .thenBy { it.name }
-        )
+        return sortRewardsByCampaign(filtered)
     }
 
-    private suspend fun collectGiftTypeIdsByServices(serviceIds: Set<String>): Set<UUID> {
-        val matched = mutableSetOf<UUID>()
-        var page = 0
-        while (true) {
-            val pageResult = giftTypeRepository.list(page, PAGE_SIZE)
-            pageResult.items.forEach { giftType ->
-                val id = giftType.id ?: return@forEach
-                if (giftType.condition.serviceIds.any { it in serviceIds }) {
-                    matched += id
-                }
+    private fun filterByPartner(block: ShopBlock, rewards: List<ShopRewardItem>): List<ShopRewardItem> {
+        val partnerId = block.condition.partnerId ?: return emptyList()
+        val storeFilter = block.condition.storeIds.toSet()
+        val filtered = rewards.filter { item ->
+            item.giftType.condition.partners.any { scope ->
+                scope.partnerId == partnerId &&
+                    (storeFilter.isEmpty() ||
+                        scope.storeIds.isEmpty() ||
+                        scope.storeIds.any { it in storeFilter })
             }
-            if (pageResult.items.isEmpty() || ((page + 1).toLong() * PAGE_SIZE) >= pageResult.total) break
-            page++
         }
-        return matched
+        return sortRewardsByCampaign(filtered)
     }
+
+    private suspend fun fetchAllAvailableCampaigns(): List<Campaign> =
+        campaignRepository.findAllActive(Instant.now())
+            .filter { it.canIssueMore() }
 
     private suspend fun loadGiftTypesForCampaigns(campaigns: List<Campaign>): Map<UUID, GiftType> {
         val ids = campaigns.map { it.giftTypeId }.toSet()
-        val map = mutableMapOf<UUID, GiftType>()
-        ids.forEach { id ->
-            giftTypeRepository.findById(id)?.let { map[id] = it }
-        }
-        return map
+        if (ids.isEmpty()) return emptyMap()
+        return giftTypeRepository.findAllByIds(ids)
+            .mapNotNull { giftType -> giftType.id?.let { id -> id to giftType } }
+            .toMap()
     }
 
     companion object {
-        private const val PAGE_SIZE = 100
+        private val CAMPAIGN_COMPARATOR =
+            compareByDescending<Campaign> { it.startAt ?: Instant.EPOCH }
+                .thenBy { it.name }
     }
 }
 

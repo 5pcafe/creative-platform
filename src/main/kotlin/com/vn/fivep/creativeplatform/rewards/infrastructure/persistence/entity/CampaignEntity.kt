@@ -17,6 +17,8 @@ data class CampaignEntity(
     val name: String,
     @Column("source")
     val source: String,
+    @Column("partner_id")
+    val partnerId: UUID?,
     @Column("start_at")
     val startAt: Instant?,
     @Column("end_at")
@@ -29,6 +31,10 @@ data class CampaignEntity(
     val totalStock: Long?,
     @Column("price")
     val price: Long,
+    @Column("gift_expiry_type")
+    val giftExpiryType: String?,
+    @Column("gift_expiry_value")
+    val giftExpiryValue: Long?,
     @Column("total_claimed")
     val totalClaimed: Long,
     override val id: UUID? = null,

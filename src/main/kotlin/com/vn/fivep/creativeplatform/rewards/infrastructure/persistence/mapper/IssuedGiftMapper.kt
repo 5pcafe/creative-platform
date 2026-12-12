@@ -29,6 +29,9 @@ object IssuedGiftMapper {
             expiresAt = domain.expiresAt,
             partnerId = domain.partnerId,
             storeId = domain.storeId,
+            staffId = domain.staffId,
+            billId = domain.billId,
+            billAmount = domain.billAmount,
             conditionJson = domain.conditionSnapshot?.let { mapper.writeValueAsString(it) },
             createdAt = domain.createdAt,
             updatedAt = domain.updatedAt
@@ -53,6 +56,9 @@ object IssuedGiftMapper {
             expiresAt = entity.expiresAt,
             partnerId = entity.partnerId,
             storeId = entity.storeId,
+            staffId = entity.staffId,
+            billId = entity.billId,
+            billAmount = entity.billAmount,
             conditionSnapshot = entity.conditionJson?.takeIf { it.isNotBlank() }?.let { mapper.readValue<GiftCondition>(it) },
             createdAt = entity.createdAt,
             updatedAt = entity.updatedAt

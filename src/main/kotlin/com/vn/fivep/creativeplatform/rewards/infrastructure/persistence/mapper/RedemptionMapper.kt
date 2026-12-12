@@ -10,6 +10,8 @@ object RedemptionMapper {
             id = domain.id,
             issuedGiftId = domain.issuedGiftId,
             storeId = domain.storeId,
+            partnerId = domain.partnerId,
+            staffId = domain.staffId,
             amount = domain.amount,
             createdAt = domain.createdAt,
             updatedAt = domain.createdAt
@@ -20,6 +22,8 @@ object RedemptionMapper {
             id = entity.id,
             issuedGiftId = entity.issuedGiftId,
             storeId = entity.storeId,
+            partnerId = entity.partnerId,
+            staffId = entity.staffId,
             amount = entity.amount,
             createdAt = entity.createdAt
         )

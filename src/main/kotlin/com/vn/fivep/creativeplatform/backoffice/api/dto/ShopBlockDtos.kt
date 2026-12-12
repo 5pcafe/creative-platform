@@ -15,6 +15,8 @@ data class ShopBlockResponse(
     val filterCondition: BlockFilterCondition,
     val campaignIds: List<UUID>,
     val serviceIds: List<String>,
+    val partnerId: UUID?,
+    val storeIds: List<UUID>,
     val startAt: Instant?,
     val endAt: Instant?,
     val updatedAt: Instant?
@@ -30,6 +32,8 @@ data class CreateShopBlockRequest(
     val filterCondition: BlockFilterCondition,
     val campaignIds: List<UUID> = emptyList(),
     val serviceIds: List<String> = emptyList(),
+    val partnerId: UUID? = null,
+    val storeIds: List<UUID> = emptyList(),
     val startAt: Instant? = null,
     val endAt: Instant? = null
 )
@@ -54,6 +58,8 @@ data class UpdateShopBlockRequest(
     val filterCondition: BlockFilterCondition,
     val campaignIds: List<UUID> = emptyList(),
     val serviceIds: List<String> = emptyList(),
+    val partnerId: UUID? = null,
+    val storeIds: List<UUID> = emptyList(),
     val startAt: Instant? = null,
     val endAt: Instant? = null
 )

@@ -72,9 +72,12 @@ class IssueByPointsSagaService(
                 issuedAt = now,
                 activatedAt = null,
                 redeemedAt = null,
-                expiresAt = campaign.endAt,
-                partnerId = null,
-                storeId = null,
+                expiresAt = campaign.resolveGiftExpiry(now),
+                partnerId = command.partnerId,
+                storeId = command.storeId,
+                staffId = command.staffId,
+                billId = command.billId,
+                billAmount = command.billAmount,
                 conditionSnapshot = giftType.condition
             )
             val saved = issuedGiftRepository.save(issuedGift)
@@ -88,6 +91,11 @@ class IssueByPointsSagaService(
                     userId = saved.userId,
                     campaignId = saved.campaignId,
                     giftTypeId = saved.giftTypeId,
+                    partnerId = saved.partnerId,
+                    storeId = saved.storeId,
+                    staffId = saved.staffId,
+                    billId = saved.billId,
+                    billAmount = saved.billAmount,
                     state = saved.state,
                     occurredAt = now,
                     correlationId = correlationId

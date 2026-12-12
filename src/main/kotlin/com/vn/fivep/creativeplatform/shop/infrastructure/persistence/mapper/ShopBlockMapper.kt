@@ -13,6 +13,7 @@ object ShopBlockMapper {
     private val mapper = jacksonObjectMapper()
     private val uuidListType = object : TypeReference<List<UUID>>() {}
     private val stringListType = object : TypeReference<List<String>>() {}
+    private val uuidListEmptyJson = "[]"
 
     fun toEntity(domain: ShopBlock): ShopBlockEntity =
         ShopBlockEntity(
@@ -24,6 +25,8 @@ object ShopBlockMapper {
             filterCondition = domain.filterCondition.name,
             campaignIdsJson = mapper.writeValueAsString(domain.condition.campaignIds),
             serviceIdsJson = mapper.writeValueAsString(domain.condition.serviceIds),
+            partnerId = domain.condition.partnerId,
+            storeIdsJson = mapper.writeValueAsString(domain.condition.storeIds),
             startAt = domain.startAt,
             endAt = domain.endAt,
             createdAt = domain.createdAt,
@@ -39,8 +42,10 @@ object ShopBlockMapper {
             status = BlockStatus.valueOf(entity.status),
             filterCondition = BlockFilterCondition.valueOf(entity.filterCondition),
             condition = BlockCondition(
-                campaignIds = mapper.readValue(entity.campaignIdsJson.takeIf { it.isNotBlank() } ?: "[]", uuidListType),
-                serviceIds = mapper.readValue(entity.serviceIdsJson.takeIf { it.isNotBlank() } ?: "[]", stringListType)
+                campaignIds = mapper.readValue(entity.campaignIdsJson.takeIf { it.isNotBlank() } ?: uuidListEmptyJson, uuidListType),
+                serviceIds = mapper.readValue(entity.serviceIdsJson.takeIf { it.isNotBlank() } ?: "[]", stringListType),
+                partnerId = entity.partnerId,
+                storeIds = mapper.readValue(entity.storeIdsJson.takeIf { it.isNotBlank() } ?: uuidListEmptyJson, uuidListType)
             ),
             startAt = entity.startAt,
             endAt = entity.endAt,

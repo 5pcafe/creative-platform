@@ -13,6 +13,8 @@ data class CreateShopBlockCommand(
     val filterCondition: BlockFilterCondition,
     val campaignIds: List<UUID>,
     val serviceIds: List<String>,
+    val partnerId: UUID?,
+    val storeIds: List<UUID>,
     val startAt: Instant?,
     val endAt: Instant?
 )
@@ -29,6 +31,8 @@ data class UpdateShopBlockCommand(
     val filterCondition: BlockFilterCondition,
     val campaignIds: List<UUID>,
     val serviceIds: List<String>,
+    val partnerId: UUID?,
+    val storeIds: List<UUID>,
     val startAt: Instant?,
     val endAt: Instant?
 )

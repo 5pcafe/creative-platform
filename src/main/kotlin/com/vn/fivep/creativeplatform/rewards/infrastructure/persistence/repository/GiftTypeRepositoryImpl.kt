@@ -44,4 +44,11 @@ class GiftTypeRepositoryImpl(
             size = size
         )
     }
+
+    override suspend fun findAllByIds(ids: Collection<UUID>): List<GiftType> {
+        if (ids.isEmpty()) return emptyList()
+        return giftTypeR2dbcRepository.findAllByIds(ids)
+            .map(GiftTypeMapper::toDomain)
+            .toList()
+    }
 }

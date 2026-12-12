@@ -86,13 +86,12 @@ class QuestionSetController(
         )
     }
 
-    @Operation(summary = "Update a Question Set (multipart)")
-    @PutMapping("/{id}", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @Operation(summary = "Update a Question Set")
+    @PutMapping("/{id}")
     suspend fun update(
         @PathVariable id: UUID,
-        @RequestPart("payload") payload: QuestionSetUpsertRequest,
-        @RequestPart(name = "banner", required = false) banner: FilePart?
-    ): QuestionSetResponse = app.update(id, payload, banner)
+        @RequestBody payload: QuestionSetUpsertRequest,
+    ): QuestionSetResponse = app.update(id, payload)
 
     @Operation(summary = "Delete a Question Set")
     @DeleteMapping("/{id}")

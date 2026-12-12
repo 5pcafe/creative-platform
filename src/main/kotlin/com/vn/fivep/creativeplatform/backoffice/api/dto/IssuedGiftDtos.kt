@@ -23,6 +23,9 @@ data class IssuedGiftBackofficeResponse(
     val expiresAt: Instant?,
     val partnerId: UUID?,
     val storeId: UUID?,
+    val staffId: UUID?,
+    val billId: UUID?,
+    val billAmount: Long?,
     val condition: BackofficeGiftConditionDto?,
     val createdAt: Instant?,
     val updatedAt: Instant?
@@ -41,6 +44,8 @@ data class RedemptionBackofficeResponse(
     val id: UUID,
     val issuedGiftId: UUID,
     val storeId: UUID?,
+    val partnerId: UUID?,
+    val staffId: UUID?,
     val amount: BigDecimal?,
     val createdAt: Instant?
 )

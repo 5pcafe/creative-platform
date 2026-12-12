@@ -103,5 +103,6 @@ fun Submission.toHistoryItemResponse(set: QuestionSet): SubmissionHistoryItemRes
     SubmissionHistoryItemResponse(
         attemptId = id ?: error("Submission id missing"),
         questionSetTitle = set.title,
-        score = score
+        score = score,
+        submittedAt = submittedAt,
     )

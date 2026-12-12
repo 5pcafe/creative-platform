@@ -30,7 +30,8 @@ data class SubmissionResponse(
 data class SubmissionHistoryItemResponse(
     val attemptId: UUID,
     val questionSetTitle: String,
-    val score: Int?
+    val score: Int?,
+    val submittedAt: Instant?,
 )
 
 data class SubmitAttemptRequest(

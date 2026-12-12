@@ -6,6 +6,17 @@ spring:
         bucket: five-p-coffee.firebasestorage.app
         default-folder: uploads
         public-base-url: https://storage.googleapis.com
+#  mail:
+#    host: smtp.gmail.com
+#    port: 587
+#    username: ${MAIL_USERNAME:}
+#    password: ${MAIL_PASSWORD:}
+#    properties:
+#      mail:
+#        smtp:
+#          auth: true
+#          starttls:
+#            enable: true
 
   datasource:
     url: ${JDBC_URL:jdbc:postgresql://localhost:5432/creative_platform}
@@ -69,10 +80,27 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,modulith
+        include: health,info,metrics,modulith,prometheus
+
   endpoint:
     health:
       show-details: always
+
+  metrics:
+    tags:
+      application: 5p-creative-platform
+    enable:
+      all: true
+    distribution:
+      percentiles-histogram:
+        all: true
+      percentiles:
+        all: 0.5,0.95,0.99
+
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 springdoc:
   api-docs:
     enabled: true
@@ -87,9 +115,23 @@ logging:
 #    org.springframework.r2dbc: DEBUG
 #    io.r2dbc.postgresql: DEBUG
 #    org.springframework.data.relational: DEBUG
+identify:
+  security:
+    jwt:
+      access-token-ttl-seconds: 86400
+      secret: d38c2c60691dcba53135ea894d9f650f
+      issuer: 5p
 
+client:
+  user:
+    host: ${USER_HOST}
+    path: ${USER_PATH}
 
-
+backoffice:
+  admin:
+    full-name: ${BACKOFFICE_ADMIN_FULL_NAME:Hoàng Việt Hùng}
+    email: ${BACKOFFICE_ADMIN_EMAIL:hung@123.com}
+    password: ${BACKOFFICE_ADMIN_PASSWORD:123}
 
 
 

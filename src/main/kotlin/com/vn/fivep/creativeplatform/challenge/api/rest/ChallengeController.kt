@@ -54,9 +54,9 @@ class ChallengeController(
         @RequestParam(defaultValue = "50") size: Int,
         @RequestParam(defaultValue = "updatedAt") sort: String,
         @RequestParam(defaultValue = "false") hideParticipated: Boolean,   // NEW
-        @RequestHeader(name = "X-User-Id", required = false) userId: String? // optional
+        @RequestHeader(name = "x-user-id", required = false) userId: String? // optional
     ): PagedResult<ChallengeGroupResponse> {
-        val paged = if (hideParticipated && !userId.isNullOrBlank()) {
+        val paged = if (!userId.isNullOrBlank()) {
             questionSetService.listPublishedPagedExcludingUser(page, size, sort, userId)
         } else {
             questionSetService.listPublishedPaged(page, size, sort)
@@ -132,9 +132,10 @@ class ChallengeController(
         @PathVariable attemptId: UUID
     ): ResponseEntity<Any> {
         val cached = EvaluationResultCache.get(attemptId)
-        return if (cached != null)
+        return if (cached != null) {
+            EvaluationResultCache.remove(attemptId)
             ResponseEntity.ok(cached)
-        else
+        } else
             ResponseEntity.status(HttpStatus.ACCEPTED).body(mapOf("status" to "processing"))
     }
 

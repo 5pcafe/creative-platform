@@ -27,7 +27,9 @@ class ShopAdminService(
             filterCondition = command.filterCondition,
             condition = BlockCondition(
                 campaignIds = command.campaignIds,
-                serviceIds = command.serviceIds
+                serviceIds = command.serviceIds,
+                partnerId = command.partnerId,
+                storeIds = command.storeIds
             ),
             startAt = command.startAt,
             endAt = command.endAt
@@ -50,7 +52,9 @@ class ShopAdminService(
             filterCondition = command.filterCondition,
             condition = BlockCondition(
                 campaignIds = command.campaignIds,
-                serviceIds = command.serviceIds
+                serviceIds = command.serviceIds,
+                partnerId = command.partnerId,
+                storeIds = command.storeIds
             ),
             startAt = command.startAt,
             endAt = command.endAt

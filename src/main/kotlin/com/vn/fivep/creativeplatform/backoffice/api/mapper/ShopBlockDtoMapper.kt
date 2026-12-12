@@ -19,6 +19,8 @@ fun CreateShopBlockRequest.toCommand(): CreateShopBlockCommand =
         filterCondition = filterCondition,
         campaignIds = campaignIds,
         serviceIds = serviceIds,
+        partnerId = partnerId,
+        storeIds = storeIds,
         startAt = startAt,
         endAt = endAt
     )
@@ -37,6 +39,8 @@ fun UpdateShopBlockRequest.toCommand(blockId: UUID): UpdateShopBlockCommand =
         filterCondition = filterCondition,
         campaignIds = campaignIds,
         serviceIds = serviceIds,
+        partnerId = partnerId,
+        storeIds = storeIds,
         startAt = startAt,
         endAt = endAt
     )
@@ -51,6 +55,8 @@ fun ShopBlock.toResponse(): ShopBlockResponse =
         filterCondition = filterCondition,
         campaignIds = condition.campaignIds,
         serviceIds = condition.serviceIds,
+        partnerId = condition.partnerId,
+        storeIds = condition.storeIds,
         startAt = startAt,
         endAt = endAt,
         updatedAt = updatedAt

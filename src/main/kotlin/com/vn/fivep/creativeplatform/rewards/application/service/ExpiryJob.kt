@@ -18,7 +18,7 @@ class ExpiryJob(
     private val logger = LoggerFactory.getLogger(ExpiryJob::class.java)
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    @Scheduled(cron = "0 */30 * * * *")
+    @Scheduled(cron = "0 */10 * * * *")
     fun expireGifts() {
         coroutineScope.launch {
             val expired = rewardsService.expireOutstanding()

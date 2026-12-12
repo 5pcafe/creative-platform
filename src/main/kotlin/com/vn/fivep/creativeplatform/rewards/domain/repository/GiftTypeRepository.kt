@@ -9,4 +9,5 @@ interface GiftTypeRepository {
     suspend fun findById(id: UUID): GiftType?
     suspend fun findByCode(code: String): GiftType?
     suspend fun list(page: Int, size: Int): PagedResult<GiftType>
+    suspend fun findAllByIds(ids: Collection<UUID>): List<GiftType>
 }
