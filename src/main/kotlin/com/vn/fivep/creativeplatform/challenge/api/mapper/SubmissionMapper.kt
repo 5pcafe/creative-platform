@@ -1,5 +1,7 @@
 package com.vn.fivep.creativeplatform.challenge.api.mapper
 
+import com.vn.fivep.creativeplatform.challenge.domain.model.SubmissionState
+import com.vn.fivep.creativeplatform.challenge.api.dto.EvaluationResultResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.AnswerContentRequest
 import com.vn.fivep.creativeplatform.challenge.api.dto.AnswerContentResponse
 import com.vn.fivep.creativeplatform.challenge.api.dto.AnswerRequest
@@ -106,3 +108,9 @@ fun Submission.toHistoryItemResponse(set: QuestionSet): SubmissionHistoryItemRes
         score = score,
         submittedAt = submittedAt,
     )
+
+/** The stored evaluation, or null while the submission is still being evaluated. */
+fun Submission.toEvaluationResultOrNull(): EvaluationResultResponse? {
+    if (state != SubmissionState.EVALUATED) return null
+    return EvaluationResultResponse(score = score ?: return null, feedback = feedback.orEmpty())
+}

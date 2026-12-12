@@ -18,6 +18,9 @@ class QuestionSetService(
 
     suspend fun get(id: UUID) = repo.findById(id)
 
+    suspend fun getMany(ids: Collection<UUID>): Map<UUID, QuestionSet> =
+        repo.findByIds(ids).associateBy { it.id!! }
+
     suspend fun create(set: QuestionSet): QuestionSet =
         repo.save(set)
 
@@ -51,12 +54,6 @@ class QuestionSetService(
         repo.save(s.copy(status = QuestionSetStatus.PUBLISHED))
     }
 
-    suspend fun listPublished(): Flow<QuestionSet> {
-        val base = repo.findAll()
-            .filter { it.status == QuestionSetStatus.PUBLISHED }
-
-        return base
-    }
 
     suspend fun listPublishedPaged(
         page: Int,

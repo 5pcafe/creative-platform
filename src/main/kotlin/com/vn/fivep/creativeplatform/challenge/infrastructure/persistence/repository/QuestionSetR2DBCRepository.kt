@@ -60,11 +60,11 @@ interface QuestionSetR2DBCRepository : CoroutineCrudRepository<QuestionSetEntity
     SELECT * FROM question_sets
     WHERE status = 'PUBLISHED'
       AND hide_on_challenge = FALSE
-      AND id NOT IN (
-        SELECT DISTINCT question_set_id
-        FROM submissions
-        WHERE user_id = :userId
-        AND state = 'EVALUATED'
+      AND NOT EXISTS (
+        SELECT 1 FROM submissions s
+        WHERE s.question_set_id = question_sets.id
+          AND s.user_id = :userId
+          AND s.state = 'EVALUATED'
       )
     ORDER BY 
         CASE WHEN :sort = 'priority'  THEN priority   END DESC,
@@ -72,20 +72,24 @@ interface QuestionSetR2DBCRepository : CoroutineCrudRepository<QuestionSetEntity
         CASE WHEN :sort = 'updatedAt' THEN updated_at END DESC,
         CASE WHEN :sort = 'title'     THEN title      END ASC,
         updated_at DESC
+    LIMIT :limit OFFSET :offset
 """)
     suspend fun findPublishedPageExcludingUserRaw(
         userId: String,
         sort: String,
+        limit: Int,
+        offset: Int,
     ): List<QuestionSetEntity>
 
     @Query("""
     SELECT COUNT(*) FROM question_sets
     WHERE status = 'PUBLISHED'
       AND hide_on_challenge = FALSE
-      AND id NOT IN (
-        SELECT DISTINCT question_set_id
-        FROM submissions
-        WHERE user_id = :userId
+      AND NOT EXISTS (
+        SELECT 1 FROM submissions s
+        WHERE s.question_set_id = question_sets.id
+          AND s.user_id = :userId
+          AND s.state = 'EVALUATED'
       )
 """)
     suspend fun countPublishedExcludingUser(userId: String): Long

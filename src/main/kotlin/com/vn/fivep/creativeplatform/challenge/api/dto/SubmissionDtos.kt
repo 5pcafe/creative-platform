@@ -143,3 +143,9 @@ sealed interface QuestionContentResponse {
         val minRequired: Int
     ) : QuestionContentResponse
 }
+
+
+data class EvaluationResultResponse(
+    val score: Int,
+    val feedback: String,
+)

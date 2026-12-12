@@ -32,8 +32,6 @@ class SubmissionRepositoryImpl(
     override suspend fun findByIdForUser(id: UUID, userId: String): Submission? =
         submissionR2dbcRepository.findForUser(id, userId)?.let(SubmissionMapper::toDomain)
 
-    override fun findAll(): Flow<Submission> =
-        submissionR2dbcRepository.findAllOrdered().map(SubmissionMapper::toDomain)
 
     override fun findByUser(userId: String): Flow<Submission> =
         submissionR2dbcRepository.findByUser(userId).map(SubmissionMapper::toDomain)

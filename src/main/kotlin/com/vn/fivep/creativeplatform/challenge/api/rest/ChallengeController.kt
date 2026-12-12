@@ -10,7 +10,7 @@ import com.vn.fivep.creativeplatform.challenge.api.mapper.toDomain
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toHistoryItemResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toResponse
 import com.vn.fivep.creativeplatform.challenge.api.mapper.toSummary
-import com.vn.fivep.creativeplatform.challenge.application.service.EvaluationResultCache
+import com.vn.fivep.creativeplatform.challenge.api.mapper.toEvaluationResultOrNull
 import com.vn.fivep.creativeplatform.challenge.application.service.QuestionSetService
 import com.vn.fivep.creativeplatform.challenge.application.service.SubmissionService
 import com.vn.fivep.creativeplatform.shared.application.model.PagedResult
@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.map
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -131,10 +132,9 @@ class ChallengeController(
     suspend fun getResult(
         @PathVariable attemptId: UUID
     ): ResponseEntity<Any> {
-        val cached = EvaluationResultCache.get(attemptId)
-        return if (cached != null) {
-            EvaluationResultCache.remove(attemptId)
-            ResponseEntity.ok(cached)
+        val result = submissionService.getById(attemptId).toEvaluationResultOrNull()
+        return if (result != null) {
+            ResponseEntity.ok(result)
         } else
             ResponseEntity.status(HttpStatus.ACCEPTED).body(mapOf("status" to "processing"))
     }
@@ -179,10 +179,11 @@ class ChallengeController(
     )
     suspend fun getAttemptHistory(
         @RequestHeader("X-User-Id") userId: String,
-    ): ResponseEntity<Flow<SubmissionHistoryItemResponse>> {
-        val submissions = submissionService.getUserSubmissions(userId)
+    ): ResponseEntity<List<SubmissionHistoryItemResponse>> {
+        val submissions = submissionService.getUserSubmissions(userId).toList()
+        val sets = questionSetService.getMany(submissions.map { it.questionSetId }.toSet())
         val historyItems = submissions.map { submission ->
-            val questionSet = questionSetService.get(submission.questionSetId)
+            val questionSet = sets[submission.questionSetId]
                 ?: error("Question set not found for submission ${submission.id}")
             submission.toHistoryItemResponse(questionSet)
         }

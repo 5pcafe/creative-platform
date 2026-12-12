@@ -5,7 +5,7 @@ import com.vn.fivep.creativeplatform.backoffice.domain.model.BackofficeRole
 import com.vn.fivep.creativeplatform.backoffice.domain.repository.BackofficeAccountRepository
 import com.vn.fivep.creativeplatform.identify.application.security.AuthProviderBase
 import com.vn.fivep.creativeplatform.identify.domain.model.GlobalRole
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.reactor.mono
 import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.User
@@ -19,15 +19,12 @@ class BackofficeAuthProviderImpl(
 ) : AuthProviderBase {
 
     override fun findByUsername(username: String): Mono<UserDetails> =
-        Mono.fromCallable {
-            runBlocking {
-                val normalizedUsername = username.trim()
-                accountRepository.findByUsername(normalizedUsername)
-                    ?: accountRepository.findByEmail(normalizedUsername.lowercase())
-            }
+        mono {
+            val normalizedUsername = username.trim()
+            accountRepository.findByUsername(normalizedUsername)
+                ?: accountRepository.findByEmail(normalizedUsername.lowercase())
         }.flatMap { account ->
             when {
-                account == null -> Mono.empty()
                 account.status != BackofficeAccountStatus.ACTIVE ->
                     Mono.error(BadCredentialsException("Invalid credentials"))
                 else -> {

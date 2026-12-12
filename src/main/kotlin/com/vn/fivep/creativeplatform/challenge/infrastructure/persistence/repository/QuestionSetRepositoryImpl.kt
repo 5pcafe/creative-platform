@@ -2,6 +2,7 @@ package com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.repos
 
 import com.vn.fivep.creativeplatform.challenge.domain.model.QuestionSet
 import com.vn.fivep.creativeplatform.challenge.domain.repository.QuestionSetRepository
+import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.entity.QuestionSetEntity
 import com.vn.fivep.creativeplatform.challenge.infrastructure.persistence.mapper.QuestionSetMapper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
@@ -63,24 +64,25 @@ open class QuestionSetRepositoryImpl(
     }
 
 
-    override fun findAll(): Flow<QuestionSet> =
-        setRepo.findAll().flatMapConcat { set ->
-            val q = flow { emit(questionRepo.findBySetId(set.id!!).toList()) }
-            q.map { qs -> QuestionSetMapper.toDomain(set, qs) }
-        }
 
 
+
+    override suspend fun findByIds(ids: Collection<UUID>): List<QuestionSet> =
+        if (ids.isEmpty()) emptyList() else withQuestions(setRepo.findAllById(ids).toList())
+
+    /** Attaches questions to a page of sets with a single query (avoids one query per set). */
+    private suspend fun withQuestions(sets: List<QuestionSetEntity>): List<QuestionSet> {
+        if (sets.isEmpty()) return emptyList()
+        val bySet = questionRepo.findBySetIds(sets.mapNotNull { it.id }).toList().groupBy { it.questionSetId }
+        return sets.map { QuestionSetMapper.toDomain(it, bySet[it.id].orEmpty()) }
+    }
 
     override suspend fun deleteById(id: UUID) {
         setRepo.deleteById(id)
     }
 
     override suspend fun findPagedByStatus(status: String?, sort: String, limit: Int, offset: Int): List<QuestionSet> {
-        val sets = setRepo.findPagedByStatus(status, sort, limit, offset).toList()
-        return sets.map { s ->
-            val qs = questionRepo.findBySetId(s.id!!).toList()
-            QuestionSetMapper.toDomain(s, qs)
-        }
+        return withQuestions(setRepo.findPagedByStatus(status, sort, limit, offset).toList())
     }
 
 
@@ -88,11 +90,7 @@ open class QuestionSetRepositoryImpl(
         setRepo.countByStatus(status)
 
     override suspend fun findVisiblePublishedPaged(sort: String, limit: Int, offset: Int): List<QuestionSet> {
-        val sets = setRepo.findPublishedVisiblePaged(sort, limit, offset).toList()
-        return sets.map { s ->
-            val qs = questionRepo.findBySetId(s.id!!).toList()
-            QuestionSetMapper.toDomain(s, qs)
-        }
+        return withQuestions(setRepo.findPublishedVisiblePaged(sort, limit, offset).toList())
     }
 
     override suspend fun countVisiblePublished(): Long =
@@ -113,20 +111,7 @@ open class QuestionSetRepositoryImpl(
         limit: Int,
         offset: Int
     ): List<QuestionSet> {
-        val sets = setRepo
-            .findPublishedPageExcludingUserRaw(userId, sort)
-
-        if (sets.isEmpty()) return emptyList()
-
-        val ids = sets.mapNotNull { it.id }
-        val allQuestions = questionRepo.findBySetIds(ids).toList()
-
-        val bySet = allQuestions.groupBy { it.questionSetId }
-
-        return sets.map { set ->
-            val qs = bySet[set.id] ?: emptyList()
-            QuestionSetMapper.toDomain(set, qs)
-        }
+        return withQuestions(setRepo.findPublishedPageExcludingUserRaw(userId, sort, limit, offset))
     }
 
 

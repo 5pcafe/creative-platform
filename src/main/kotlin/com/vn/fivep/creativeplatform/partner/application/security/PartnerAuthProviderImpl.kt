@@ -6,7 +6,7 @@ import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaff
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaffRole
 import com.vn.fivep.creativeplatform.partner.domain.model.PartnerStaffStatus
 import com.vn.fivep.creativeplatform.partner.domain.repository.PartnerStaffRepository
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.reactor.mono
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.User
 import org.springframework.security.core.userdetails.UserDetails
@@ -19,15 +19,7 @@ class PartnerAuthProviderImpl(
 ) : AuthProviderBase {
 
     override fun findByUsername(username: String): Mono<UserDetails> =
-        Mono.fromCallable {
-            runBlocking { findStaffByIdentifier(username) }
-        }.flatMap { staff ->
-            if (staff == null) {
-                Mono.empty()
-            } else {
-                Mono.just(toPrincipal(staff))
-            }
-        }
+        mono { findStaffByIdentifier(username)?.let(::toPrincipal) }
 
     private suspend fun findStaffByIdentifier(identifier: String): PartnerStaff? {
         val normalizedEmail = identifier.trim().lowercase()

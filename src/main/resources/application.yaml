@@ -91,13 +91,11 @@ management:
   metrics:
     tags:
       application: 5p-creative-platform
-    enable:
-      all: true
     distribution:
+      # Latency histograms for HTTP requests only: enabling them for every metric
+      # multiplies Prometheus series. fivep.operation still exports count, sum and max.
       percentiles-histogram:
-        all: true
-      percentiles:
-        all: 0.5,0.95,0.99
+        http.server.requests: true
 
   prometheus:
     metrics:

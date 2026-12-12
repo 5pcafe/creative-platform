@@ -19,7 +19,6 @@ class SubmissionUpdater(
         val submission = repo.findById(attemptId) ?: error("Submission not found")
         val updated = submission.markEvaluated(score, feedback)
         val saved = repo.save(updated)
-        EvaluationResultCache.put(attemptId, EvaluationResultCache.Result(score, feedback))
 
         val userId = saved.userId
         if (!userId.isNullOrBlank() && score > 0) {

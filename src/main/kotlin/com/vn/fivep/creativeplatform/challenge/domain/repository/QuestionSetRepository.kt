@@ -8,7 +8,7 @@ import java.util.UUID
 interface QuestionSetRepository {
     suspend fun save(set: QuestionSet): QuestionSet
     suspend fun findById(id: UUID): QuestionSet?
-    fun findAll(): Flow<QuestionSet>
+    suspend fun findByIds(ids: Collection<UUID>): List<QuestionSet>
     suspend fun deleteById(id: UUID)
 
     suspend fun findPagedByStatus(
